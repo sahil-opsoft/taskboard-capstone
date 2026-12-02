@@ -1,0 +1,43 @@
+---
+# roles/sonarqube: SonarQube Community Build + PostgreSQL, run with Docker Compose.
+
+- name: SonarQube project folder
+  ansible.builtin.file:
+    path: "{{ sonarqube_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# The database password is generated ON the host the first time and never leaves it.
+# "creates" makes this run only once, so the password does not change on later runs.
+- name: Generate the database password once (stored only on the host, mode 600)
+  ansible.builtin.shell: |
+    umask 077
+    p=$(openssl rand -hex 24)
+    printf 'POSTGRES_PASSWORD=%s\nSONAR_JDBC_PASSWORD=%s\n' "$p" "$p" > {{ sonarqube_dir }}/.env
+  args:
+    creates: "{{ sonarqube_dir }}/.env"
+
+- name: Compose file for SonarQube and PostgreSQL
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ sonarqube_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: SonarQube and PostgreSQL are running
+  community.docker.docker_compose_v2:
+    project_src: "{{ sonarqube_dir }}"
+    state: present
+
+- name: Wait until SonarQube reports status UP (first start takes a few minutes)
+  ansible.builtin.uri:
+    url: http://localhost:9000/api/system/status
+    return_content: true
+  register: sonar_status
+  until: sonar_status.json is defined and sonar_status.json.status == "UP"
+  retries: 40
+  delay: 15
+  changed_when: false

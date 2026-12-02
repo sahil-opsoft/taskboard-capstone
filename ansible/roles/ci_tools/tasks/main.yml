@@ -1,0 +1,37 @@
+---
+# roles/ci_tools: tools the Jenkins pipeline calls on the host.
+#   AWS CLI v2: "aws ecr get-login-password" using the instance role (no keys on the host)
+#   Trivy:      image and config scanning, pinned version, checksum verified
+
+- name: Download AWS CLI v2
+  ansible.builtin.get_url:
+    url: https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip
+    dest: /opt/awscliv2.zip
+    mode: "0644"
+
+- name: Unpack AWS CLI v2
+  ansible.builtin.unarchive:
+    src: /opt/awscliv2.zip
+    dest: /opt
+    remote_src: true
+    creates: /opt/aws/install
+
+- name: Install AWS CLI v2
+  ansible.builtin.command: /opt/aws/install
+  args:
+    creates: /usr/local/bin/aws # skip when already installed (idempotent)
+
+- name: Download Trivy (checksum verified against the release checksums file)
+  ansible.builtin.get_url:
+    url: "https://github.com/aquasecurity/trivy/releases/download/v{{ trivy_version }}/trivy_{{ trivy_version }}_Linux-64bit.tar.gz"
+    dest: "/opt/trivy_{{ trivy_version }}.tar.gz"
+    checksum: "sha256:https://github.com/aquasecurity/trivy/releases/download/v{{ trivy_version }}/trivy_{{ trivy_version }}_checksums.txt"
+    mode: "0644"
+
+- name: Install the Trivy binary
+  ansible.builtin.unarchive:
+    src: "/opt/trivy_{{ trivy_version }}.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    include: [trivy]
+    creates: /usr/local/bin/trivy

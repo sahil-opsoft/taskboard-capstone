@@ -1,0 +1,44 @@
+# Managed by Ansible (roles/sonarqube). Passwords come from .env, which only exists on the host.
+name: sonarqube
+
+services:
+  db:
+    image: {{ sonarqube_db_image }}
+    environment:
+      POSTGRES_USER: sonar
+      POSTGRES_DB: sonar
+    env_file: .env
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  sonarqube:
+    image: {{ sonarqube_image }}
+    depends_on:
+      - db
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      # Cap the three Java processes so SonarQube fits next to Jenkins and k3s on 8 GB.
+      SONAR_WEB_JAVAOPTS: "-Xmx512m -Xms128m"
+      SONAR_CE_JAVAOPTS: "-Xmx512m -Xms128m"
+      SONAR_SEARCH_JAVAOPTS: "-Xmx512m -Xms512m"
+    env_file: .env
+    ulimits:
+      nofile:
+        soft: 131072
+        hard: 131072
+      nproc: 8192
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+      - sonar-extensions:/opt/sonarqube/extensions
+      - sonar-logs:/opt/sonarqube/logs
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  sonar-data:
+  sonar-extensions:
+  sonar-logs:

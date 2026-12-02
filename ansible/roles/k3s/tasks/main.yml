@@ -1,0 +1,47 @@
+---
+# roles/k3s: single-node Kubernetes. Includes Traefik (ingress on port 80) and
+# installs kubectl. Jenkins gets its own kubeconfig so the pipeline can deploy.
+
+- name: Download the k3s install script
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /usr/local/bin/k3s-install.sh
+    mode: "0755"
+
+- name: Install k3s
+  ansible.builtin.command: /usr/local/bin/k3s-install.sh
+  environment:
+    INSTALL_K3S_CHANNEL: "{{ k3s_channel }}"
+  args:
+    creates: /usr/local/bin/k3s # skip when already installed (idempotent)
+
+- name: Wait until the node is Ready
+  ansible.builtin.command: k3s kubectl get nodes --no-headers
+  register: k3s_nodes
+  until: "' Ready ' in k3s_nodes.stdout"
+  retries: 30
+  delay: 10
+  changed_when: false
+
+- name: kubeconfig folders for Jenkins and the working user
+  ansible.builtin.file:
+    path: "{{ item.home }}/.kube"
+    state: directory
+    owner: "{{ item.user }}"
+    group: "{{ item.user }}"
+    mode: "0700"
+  loop:
+    - { user: jenkins, home: /var/lib/jenkins }
+    - { user: "{{ admin_user }}", home: "/home/{{ admin_user }}" }
+
+- name: kubeconfig for Jenkins and the working user (readable only by them)
+  ansible.builtin.copy:
+    src: /etc/rancher/k3s/k3s.yaml
+    dest: "{{ item.home }}/.kube/config"
+    remote_src: true
+    owner: "{{ item.user }}"
+    group: "{{ item.user }}"
+    mode: "0600"
+  loop:
+    - { user: jenkins, home: /var/lib/jenkins }
+    - { user: "{{ admin_user }}", home: "/home/{{ admin_user }}" }

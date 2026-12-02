@@ -1,0 +1,32 @@
+---
+# roles/housekeeping: the Bash health-check script from scripts/, run by cron every 5 minutes.
+
+- name: Install the health-check script
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../scripts/capstone-healthcheck.sh"
+    dest: /usr/local/bin/capstone-healthcheck
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Run the health check every 5 minutes
+  ansible.builtin.cron:
+    name: capstone health check
+    minute: "*/5"
+    user: root
+    job: "/usr/local/bin/capstone-healthcheck >> {{ healthcheck_log }} 2>&1"
+
+- name: Rotate the health-check log weekly, keep 4 weeks
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/capstone-health
+    content: |
+      {{ healthcheck_log }} {
+        weekly
+        rotate 4
+        compress
+        missingok
+        notifempty
+      }
+    owner: root
+    group: root
+    mode: "0644"

@@ -1,0 +1,11 @@
+---
+# roles/java: JDK 17 for the application, JDK 21 for Jenkins, and Maven.
+# With both installed, the default "java" is 21 (higher priority), which Jenkins needs;
+# Maven still builds the app for Java 17 because pom.xml sets java.version=17.
+
+- name: Install JDKs and Maven
+  ansible.builtin.apt:
+    name: "{{ java_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
