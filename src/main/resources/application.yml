@@ -1,0 +1,31 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: taskboard
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+# Values below can be overridden with environment variables, e.g.
+# APP_VERSION=1.0.1 or APP_ENVIRONMENT=prod (ideal for a Kubernetes ConfigMap).
+app:
+  version: ${APP_VERSION:1.0.0}
+  environment: ${APP_ENVIRONMENT:local}
+  chaos:
+    enabled: ${APP_CHAOS_ENABLED:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true          # adds /actuator/health/liveness and /actuator/health/readiness
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name}
