@@ -3,15 +3,17 @@
 #   AWS CLI v2: "aws ecr get-login-password" using the instance role (no keys on the host)
 #   Trivy:      image and config scanning, pinned version, checksum verified
 
-- name: Download AWS CLI v2
+# Pinned version: the unversioned "latest" URL changes whenever AWS releases a new
+# build, which made a re-run report "changed" and the host not reproducible.
+- name: Download AWS CLI v2 (pinned version)
   ansible.builtin.get_url:
-    url: https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip
-    dest: /opt/awscliv2.zip
+    url: "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-{{ awscli_version }}.zip"
+    dest: "/opt/awscliv2-{{ awscli_version }}.zip"
     mode: "0644"
 
 - name: Unpack AWS CLI v2
   ansible.builtin.unarchive:
-    src: /opt/awscliv2.zip
+    src: "/opt/awscliv2-{{ awscli_version }}.zip"
     dest: /opt
     remote_src: true
     creates: /opt/aws/install
