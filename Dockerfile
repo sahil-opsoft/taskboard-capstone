@@ -21,8 +21,9 @@ FROM eclipse-temurin:17-jre-alpine
 # Pull in security fixes for OS packages published since the base image was built.
 RUN apk upgrade --no-cache
 
-# Run as an unprivileged user, never as root.
-RUN addgroup -S app && adduser -S app -G app
+# Run as an unprivileged user, never as root. A fixed NUMERIC uid/gid is required:
+# Kubernetes' runAsNonRoot can only verify a number (uid 0 = root), not a user name.
+RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 
 WORKDIR /app
 COPY --from=build /src/target/taskboard-*.jar /app/app.jar
@@ -31,7 +32,7 @@ COPY --from=build /src/target/taskboard-*.jar /app/app.jar
 ARG APP_VERSION=1.0.0
 ENV APP_VERSION=${APP_VERSION}
 
-USER app
+USER 10001:10001
 EXPOSE 8080
 
 # Use up to 75% of the container's memory limit for the Java heap.
