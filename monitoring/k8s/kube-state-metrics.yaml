@@ -12,7 +12,7 @@ metadata:
   name: kube-state-metrics
 rules:
   - apiGroups: [""]
-    resources: [pods, nodes, namespaces, services, endpoints, configmaps, secrets, persistentvolumeclaims, persistentvolumes, replicationcontrollers, resourcequotas, limitranges]
+    resources: [pods, nodes, namespaces, services, endpoints, configmaps, persistentvolumeclaims, persistentvolumes, replicationcontrollers, resourcequotas, limitranges]
     verbs: [list, watch]
   - apiGroups: [apps]
     resources: [deployments, replicasets, daemonsets, statefulsets]
