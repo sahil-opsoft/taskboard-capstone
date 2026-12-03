@@ -74,6 +74,18 @@ end in the same format.
 - **Prevention:** least privilege for every service account; run `trivy config` locally
   before pushing manifests.
 
+## 8. After the rebuild: Trivy failed in parallel builds
+
+- **Symptom:** the fresh Jenkins built 7 branches at once; most failed in `Trivy scan`
+  with "unable to initialize fs cache: cache may be in use by another process: timeout".
+  One branch passed. Nothing was pushed or deployed.
+- **Root cause:** Trivy locks its single DB cache folder while scanning. Parallel builds
+  on one host queued for it and timed out (same class of problem as incident 5).
+- **Fix:** `lock('trivy-cache')` on the Trivy stage; deleted merged branches on GitHub so a
+  rebuild only builds `main`.
+- **Prevention:** every shared, single-user resource on the build host (SonarQube project
+  history, Trivy cache) gets a pipeline lock; delete branches after merging.
+
 ## Mentor drills
 
 ### Drill 1
