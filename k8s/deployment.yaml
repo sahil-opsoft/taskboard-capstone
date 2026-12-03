@@ -32,7 +32,9 @@ spec:
         - name: ecr-pull            # created by the pipeline; ECR needs a login to pull
       terminationGracePeriodSeconds: 40
       securityContext:
-        runAsNonRoot: true
+        runAsNonRoot: true          # refuse to start if the container would run as root
+        runAsUser: 10001            # same numeric uid/gid as the Dockerfile's "app" user
+        runAsGroup: 10001
       containers:
         - name: taskboard
           image: __IMAGE__
