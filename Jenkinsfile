@@ -56,7 +56,7 @@ pipeline {
             steps {
                 // "sonarqube" is the server configured in Manage Jenkins > System (URL + token).
                 withSonarQubeEnv('sonarqube') {
-                    sh 'mvn -B sonar:sonar -Dsonar.projectKey=taskboard -Dsonar.projectName=taskboard'
+                    sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=taskboard -Dsonar.projectName=taskboard'
                 }
             }
         }
