@@ -1,0 +1,76 @@
+# Jenkins Configuration as Code (JCasC), managed by Ansible (roles/jenkins_casc).
+# Everything that was clicked in the Jenkins UI: admin user, security, credentials,
+# the SonarQube server and the Multibranch Pipeline job.
+# No secret values in this file: ${readFile:...} reads them from files that exist only
+# on this host (mode 600, owned by jenkins).
+
+jenkins:
+  systemMessage: "Capstone Jenkins - configured by Ansible and JCasC. UI changes are overwritten on the next run."
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${readFile:{{ jenkins_secrets_dir }}/admin-password}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: sonarqube-token
+              description: "SonarQube analysis token (issued by Ansible through the SonarQube API)"
+              secret: "${readFile:{{ jenkins_secrets_dir }}/sonarqube-token}"
+          - string:
+              scope: GLOBAL
+              id: taskboard-app-secret
+              description: "Value for the Kubernetes Secret taskboard-secret (generated on the host)"
+              secret: "${readFile:{{ jenkins_secrets_dir }}/taskboard-app-secret}"
+          - usernamePassword:
+              scope: GLOBAL
+              id: github-pat
+              description: "GitHub fine-grained token for {{ github_owner }}/{{ github_repo }}"
+              username: "{{ github_owner }}"
+              password: "${readFile:{{ jenkins_secrets_dir }}/github-pat}"
+
+unclassified:
+  location:
+    url: "http://{{ ansible_host }}:8080/"
+  sonarGlobalConfiguration:
+    buildWrapperEnabled: true
+    installations:
+      - name: sonarqube
+        serverUrl: "http://localhost:9000"
+        credentialsId: sonarqube-token
+
+jobs:
+  - script: >
+      multibranchPipelineJob('taskboard') {
+        displayName('taskboard')
+        branchSources {
+          branchSource {
+            source {
+              github {
+                id('taskboard-github')
+                repoOwner('{{ github_owner }}')
+                repository('{{ github_repo }}')
+                repositoryUrl('https://github.com/{{ github_owner }}/{{ github_repo }}')
+                configuredByUrl(true)
+                credentialsId('github-pat')
+                traits {
+                  gitHubBranchDiscovery { strategyId(1) }
+                  gitHubPullRequestDiscovery { strategyId(1) }
+                }
+              }
+            }
+          }
+        }
+        factory { workflowBranchProjectFactory { scriptPath('Jenkinsfile') } }
+        triggers { periodicFolderTrigger { interval('1h') } }
+        orphanedItemStrategy { discardOldItems { numToKeep(10) } }
+      }

@@ -52,21 +52,29 @@ pipeline {
             }
         }
 
-        stage('SonarQube analysis') {
-            steps {
-                // "sonarqube" is the server configured in Manage Jenkins > System (URL + token).
-                withSonarQubeEnv('sonarqube') {
-                    sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=taskboard -Dsonar.projectName=taskboard'
+        // SonarQube Community keeps ONE analysis history per project. Two branches analysed at
+        // the same moment collide ("Date of analysis cannot be older than the last known
+        // analysis"), so only one build at a time may run these two stages.
+        stage('Code quality') {
+            options { lock('sonarqube-taskboard') }
+            stages {
+                stage('SonarQube analysis') {
+                    steps {
+                        // "sonarqube" is the server configured by JCasC (URL + token).
+                        withSonarQubeEnv('sonarqube') {
+                            sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=taskboard -Dsonar.projectName=taskboard'
+                        }
+                    }
                 }
-            }
-        }
 
-        stage('Quality gate') {
-            steps {
-                // Waits for SonarQube's webhook; a failed gate aborts the pipeline here,
-                // BEFORE any image is built or pushed.
-                timeout(time: 10, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
+                stage('Quality gate') {
+                    steps {
+                        // Waits for SonarQube's webhook; a failed gate aborts the pipeline here,
+                        // BEFORE any image is built or pushed.
+                        timeout(time: 10, unit: 'MINUTES') {
+                            waitForQualityGate abortPipeline: true
+                        }
+                    }
                 }
             }
         }

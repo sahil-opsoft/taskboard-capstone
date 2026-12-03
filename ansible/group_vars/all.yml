@@ -45,6 +45,24 @@ sonarqube_dir: /opt/sonarqube
 sonarqube_image: sonarqube:community
 sonarqube_db_image: postgres:17-alpine
 
+# SonarQube configuration applied through its web API (roles/sonarqube/tasks/configure.yml).
+sonar_url: http://localhost:9000
+sonar_current_password: "{{ lookup('env', 'SONAR_ADMIN_PASSWORD') | default('admin', true) }}"
+sonar_token_name: jenkins-ci
+sonar_gate_name: capstone-gate
+sonar_gate_conditions:          # overall-code conditions; the build fails when one is met
+  - { metric: coverage, op: LT, error: "75" }
+  - { metric: software_quality_reliability_rating, op: GT, error: "1" }   # worse than A
+  - { metric: software_quality_security_rating, op: GT, error: "1" }      # worse than A
+
+# Jenkins configuration as code (roles/jenkins_casc).
+jenkins_secrets_dir: /var/lib/jenkins/capstone-secrets
+jenkins_plugin_manager_version: "2.13.2"
+github_owner: sahil-opsoft
+github_repo: taskboard-capstone
+# Read from the laptop's environment at run time (export GITHUB_PAT=...); never committed.
+github_pat: "{{ lookup('env', 'GITHUB_PAT') }}"
+
 # k3s from its "stable" channel. Traefik (ingress) is included by default.
 k3s_channel: stable
 

@@ -1,0 +1,152 @@
+---
+# roles/jenkins_casc: Jenkins configured entirely as code, so a rebuilt server needs no
+# clicks: plugins from a list, setup wizard skipped, and JCasC for users, credentials,
+# the SonarQube server and the Multibranch job. Also points the GitHub webhook at this
+# host (its IP changes on a rebuild).
+#
+# Secrets: generated on the host (admin password, app secret), issued by the SonarQube
+# role (token), or passed at run time (GitHub token, from the GITHUB_PAT environment
+# variable on the laptop). None of them is in git.
+
+- name: Folder for Jenkins secrets (readable only by jenkins)
+  ansible.builtin.file:
+    path: "{{ jenkins_secrets_dir }}"
+    state: directory
+    owner: jenkins
+    group: jenkins
+    mode: "0700"
+
+- name: Generate the Jenkins admin password and the app secret once
+  ansible.builtin.shell: |
+    umask 077
+    openssl rand -hex 16 | tr -d '\n' > {{ jenkins_secrets_dir }}/{{ item }}
+    chown jenkins:jenkins {{ jenkins_secrets_dir }}/{{ item }}
+  args:
+    creates: "{{ jenkins_secrets_dir }}/{{ item }}"
+  loop: [admin-password, taskboard-app-secret]
+  notify: Restart jenkins   # JCasC reads ${readFile:...} only at start-up
+
+- name: Hand the SonarQube token to Jenkins
+  ansible.builtin.copy:
+    src: "{{ sonarqube_dir }}/.jenkins-token"
+    dest: "{{ jenkins_secrets_dir }}/sonarqube-token"
+    remote_src: true
+    owner: jenkins
+    group: jenkins
+    mode: "0600"
+  notify: Restart jenkins
+
+- name: Store the GitHub token (only when GITHUB_PAT is given for this run)
+  ansible.builtin.copy:
+    dest: "{{ jenkins_secrets_dir }}/github-pat"
+    content: "{{ github_pat }}"
+    owner: jenkins
+    group: jenkins
+    mode: "0600"
+  when: github_pat | length > 0
+  no_log: true
+  notify: Restart jenkins
+
+- name: A GitHub token must exist (export GITHUB_PAT before the first run)
+  ansible.builtin.stat:
+    path: "{{ jenkins_secrets_dir }}/github-pat"
+  register: pat_file
+  failed_when: not pat_file.stat.exists
+
+# --- plugins --------------------------------------------------------------------------
+- name: Download the Jenkins plugin installation manager (pinned version)
+  ansible.builtin.get_url:
+    url: "https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/{{ jenkins_plugin_manager_version }}/jenkins-plugin-manager-{{ jenkins_plugin_manager_version }}.jar"
+    dest: "/opt/jenkins-plugin-manager-{{ jenkins_plugin_manager_version }}.jar"
+    mode: "0644"
+
+- name: Plugin list
+  ansible.builtin.copy:
+    src: plugins.txt
+    dest: /var/lib/jenkins/plugins.txt
+    owner: jenkins
+    group: jenkins
+    mode: "0644"
+  register: plugin_list
+
+- name: Install the plugins (only when the list changed, or on a fresh server)
+  ansible.builtin.command: >
+    java -jar /opt/jenkins-plugin-manager-{{ jenkins_plugin_manager_version }}.jar
+    --war /usr/share/java/jenkins.war
+    --plugin-download-directory /var/lib/jenkins/plugins
+    --plugin-file /var/lib/jenkins/plugins.txt
+  become_user: jenkins
+  when: plugin_list.changed
+  notify: Restart jenkins
+
+# --- JCasC -----------------------------------------------------------------------------
+- name: JCasC configuration
+  ansible.builtin.template:
+    src: casc.yaml.j2
+    dest: /var/lib/jenkins/casc.yaml
+    owner: jenkins
+    group: jenkins
+    mode: "0600"
+  notify: Restart jenkins
+
+- name: Jenkins service settings - load JCasC and skip the setup wizard
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/jenkins.service.d/casc.conf
+    content: |
+      # Managed by Ansible (roles/jenkins_casc)
+      [Service]
+      Environment="CASC_JENKINS_CONFIG=/var/lib/jenkins/casc.yaml"
+      Environment="JAVA_OPTS=-Djava.awt.headless=true -Djenkins.install.runSetupWizard=false"
+    mode: "0644"
+  notify: Restart jenkins
+
+- name: Apply now (restart Jenkins if anything above changed)
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait until Jenkins answers again
+  ansible.builtin.uri:
+    url: http://localhost:8080/login
+    status_code: 200
+  register: jenkins_up
+  until: jenkins_up.status == 200
+  retries: 30
+  delay: 10
+  changed_when: false
+
+# --- GitHub webhook --------------------------------------------------------------------
+# The Elastic IP changes when the infrastructure is rebuilt, so the repository webhook is
+# created or updated here (needs the token's "Webhooks: read and write" permission).
+- name: Read the GitHub token for the API calls
+  ansible.builtin.slurp:
+    src: "{{ jenkins_secrets_dir }}/github-pat"
+  register: pat_content
+  no_log: true
+
+- name: List the repository webhooks
+  ansible.builtin.uri:
+    url: "https://api.github.com/repos/{{ github_owner }}/{{ github_repo }}/hooks"
+    headers:
+      Authorization: "Bearer {{ pat_content.content | b64decode }}"
+      Accept: application/vnd.github+json
+  register: gh_hooks
+  no_log: true
+
+- name: Point the Jenkins webhook at this host
+  vars:
+    hook_url: "http://{{ ansible_host }}:8080/github-webhook/"
+    jenkins_hooks: "{{ gh_hooks.json | selectattr('config.url', 'search', '/github-webhook/') | list }}"
+  ansible.builtin.uri:
+    url: "{{ (jenkins_hooks | length > 0) | ternary(jenkins_hooks[0].url | default(''), 'https://api.github.com/repos/' ~ github_owner ~ '/' ~ github_repo ~ '/hooks') }}"
+    method: "{{ (jenkins_hooks | length > 0) | ternary('PATCH', 'POST') }}"
+    headers:
+      Authorization: "Bearer {{ pat_content.content | b64decode }}"
+      Accept: application/vnd.github+json
+    body_format: json
+    body:
+      active: true
+      events: [push, pull_request]
+      config: { url: "{{ hook_url }}", content_type: json }
+    status_code: [200, 201]
+  when: jenkins_hooks | length == 0 or jenkins_hooks[0].config.url != hook_url
+  changed_when: true
+  no_log: true

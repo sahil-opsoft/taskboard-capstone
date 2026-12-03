@@ -1,0 +1,11 @@
+# Tells Grafana to load every dashboard JSON file from /etc/grafana/dashboards.
+# The JSON files live in monitoring/grafana/dashboards/ in the repo ("dashboards as code").
+apiVersion: 1
+providers:
+  - name: capstone
+    folder: Capstone
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards
