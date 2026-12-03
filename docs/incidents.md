@@ -62,6 +62,18 @@ end in the same format.
   password changed (JCasC reads secrets only at start-up); fixed with `notify`.
 - **Prevention:** read secrets only into silent variables, `no_log` on secret tasks.
 
+## 7. Trivy config scan blocked main (kube-state-metrics could read all secrets)
+
+- **Symptom:** the first `main` build with the monitoring stack failed in `Trivy scan`;
+  push and deploy were skipped and production kept running the previous version.
+- **Root cause:** `KSV-0041 (CRITICAL)`: the kube-state-metrics ClusterRole allowed
+  `list`/`watch` on `secrets` cluster-wide, which returns secret values (close to
+  cluster-admin if the pod were compromised). Not needed: no secret metrics are used.
+- **Fix:** removed `secrets` from the role; checked locally with the same `trivy config`
+  command (exit 0) before the pull request; Ansible applied the role change.
+- **Prevention:** least privilege for every service account; run `trivy config` locally
+  before pushing manifests.
+
 ## Mentor drills
 
 ### Drill 1
