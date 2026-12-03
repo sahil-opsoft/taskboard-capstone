@@ -1,0 +1,17 @@
+# Jenkins plugins installed by Ansible (roles/jenkins_casc). Dependencies are resolved
+# automatically by the plugin installation manager, against the installed Jenkins version.
+configuration-as-code
+job-dsl
+workflow-aggregator
+workflow-multibranch
+pipeline-stage-view
+pipeline-graph-view
+git
+github
+github-branch-source
+credentials
+plain-credentials
+credentials-binding
+timestamper
+junit
+sonar

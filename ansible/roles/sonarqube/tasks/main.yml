@@ -41,3 +41,6 @@
   retries: 40
   delay: 15
   changed_when: false
+
+- name: Configure SonarQube through its web API (password, webhook, gate, token)
+  ansible.builtin.include_tasks: configure.yml
