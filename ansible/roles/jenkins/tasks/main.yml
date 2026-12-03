@@ -1,0 +1,42 @@
+---
+# roles/jenkins: Jenkins LTS from the official apt repository, allowed to use Docker.
+
+- name: Jenkins repository signing key
+  ansible.builtin.get_url:
+    url: "{{ jenkins_repo_key_url }}"
+    dest: /etc/apt/keyrings/jenkins-keyring.asc
+    mode: "0644"
+
+- name: Jenkins apt repository
+  ansible.builtin.apt_repository:
+    repo: "{{ jenkins_repo }}"
+    filename: jenkins
+    state: present
+
+- name: Install Jenkins
+  ansible.builtin.apt:
+    name: jenkins
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Jenkins may use Docker (build and push images)
+  ansible.builtin.user:
+    name: jenkins
+    groups: docker
+    append: true
+  notify: Restart jenkins # group membership is only read when the process starts
+
+- name: Jenkins is enabled and running
+  ansible.builtin.systemd_service:
+    name: jenkins
+    state: started
+    enabled: true
+
+- name: Restart Jenkins now if its groups changed
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Jenkins to answer on 8080
+  ansible.builtin.wait_for:
+    port: 8080
+    timeout: 300

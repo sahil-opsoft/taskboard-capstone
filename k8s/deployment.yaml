@@ -1,0 +1,88 @@
+# Deployment: runs 2 copies (pods) of the app and replaces them gradually on every release.
+# __IMAGE__ is replaced by the pipeline with the ECR image of this build.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskboard
+  namespace: taskboard
+  labels:
+    app: taskboard
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5           # keeps old versions for "kubectl rollout undo"
+  selector:
+    matchLabels:
+      app: taskboard
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                   # start 1 new pod before stopping an old one
+      maxUnavailable: 0             # never go below 2 ready pods: no downtime
+  template:
+    metadata:
+      labels:
+        app: taskboard
+      annotations:
+        # Read by Prometheus to find the metrics endpoint.
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8080"
+    spec:
+      imagePullSecrets:
+        - name: ecr-pull            # created by the pipeline; ECR needs a login to pull
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: taskboard
+          image: __IMAGE__
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: taskboard-config
+          env:
+            - name: APP_SECRET_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: taskboard-secret
+                  key: APP_SECRET_TOKEN
+          resources:
+            requests:               # what the scheduler reserves for the pod
+              cpu: 100m
+              memory: 256Mi
+            limits:                 # hard ceiling; above the memory limit the pod is killed
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          # Startup probe: gives Spring Boot up to 150 s to start before the others begin.
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          # Readiness: "can this pod take traffic?" If it fails, the pod is removed from the Service.
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          # Liveness: "is this pod stuck?" If it fails, Kubernetes restarts the container.
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              # Wait before shutdown so Traefik stops sending traffic to this pod first
+              # (the Day 12 lesson: without this, a rolling update can return 502/504).
+              exec:
+                command: ["sleep", "10"]

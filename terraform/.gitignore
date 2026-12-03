@@ -1,0 +1,10 @@
+# Provider plugins downloaded by terraform init
+.terraform/
+# State is remote in S3; never commit a local copy (it can hold secrets)
+*.tfstate
+*.tfstate.*
+# Personal values such as your IP (the .example file is committed instead)
+*.tfvars
+# Saved plans
+*.tfplan
+crash.log

@@ -1,0 +1,11 @@
+# ConfigMap: non-secret settings, given to the app as environment variables.
+# __APP_VERSION__ is replaced by the pipeline with the commit SHA of the build,
+# so /api/info shows exactly which version is running.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskboard-config
+  namespace: taskboard
+data:
+  APP_VERSION: "__APP_VERSION__"
+  APP_ENVIRONMENT: "production"

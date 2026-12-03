@@ -1,0 +1,12 @@
+# Only pom.xml and src/ are needed to build the image. Everything else stays out of
+# the build context: faster builds, and no state files or configs baked into an image.
+.git
+target
+terraform
+ansible
+k8s
+monitoring
+scripts
+docs
+*.md
+Jenkinsfile

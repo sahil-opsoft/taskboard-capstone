@@ -1,0 +1,19 @@
+# Ingress: routes HTTP requests arriving at Traefik (port 80 on the host) to the Service.
+# No host name, so http://<public-ip>/api/info works directly.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: taskboard
+  namespace: taskboard
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: taskboard
+                port:
+                  name: http

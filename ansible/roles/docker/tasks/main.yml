@@ -1,0 +1,21 @@
+---
+# roles/docker: Docker engine (used by Jenkins to build images and to run SonarQube).
+
+- name: Install Docker engine, compose plugin and buildx
+  ansible.builtin.apt:
+    name: "{{ docker_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Docker is enabled and running
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Working user may run docker without sudo
+  ansible.builtin.user:
+    name: "{{ admin_user }}"
+    groups: docker
+    append: true

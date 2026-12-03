@@ -1,0 +1,3 @@
+# Generated from the Terraform output; the IP changes on every rebuild
+inventory.ini
+*.retry

@@ -1,0 +1,11 @@
+# .trivyignore: accepted vulnerabilities. Every entry needs a reason and an expiry date;
+# after "exp:" passes, Trivy reports the CVE again and the pipeline fails.
+# Policy (to agree with the mentor): the build fails on CRITICAL findings that have a fix
+# in the version line we use; anything listed here must be justified.
+
+# spring-webmvc 6.2.19 (newest 6.2.x). The only fix is Spring Framework 7.0.9, which needs
+# Spring Boot 4: a major upgrade that may require Java code changes (out of scope for the
+# capstone). Taskboard is a JSON REST API and uses neither XsltView nor Server-Sent Events,
+# so these code paths are not reachable. Re-check when Boot 4 is adopted.
+CVE-2026-47884 exp:2027-01-31
+CVE-2026-47890 exp:2027-01-31
