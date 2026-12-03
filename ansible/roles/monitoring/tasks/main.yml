@@ -1,0 +1,70 @@
+---
+# roles/monitoring: deploys Prometheus, Grafana, node-exporter and kube-state-metrics
+# into k3s from the files in monitoring/. ConfigMaps are built from the repo files, so
+# the alert rules and the Grafana dashboard JSON are code, and a rebuild restores them.
+# "kubectl apply" prints "unchanged" when nothing differs; changed_when uses that, so a
+# second run reports no changes (idempotent).
+
+- name: Copy the monitoring files to the host
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../monitoring/"
+    dest: /opt/monitoring/
+    owner: root
+    group: root
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Monitoring namespace
+  ansible.builtin.command: kubectl apply -f /opt/monitoring/k8s/namespace.yaml
+  environment: { KUBECONFIG: /etc/rancher/k3s/k3s.yaml }
+  register: ns
+  changed_when: "'unchanged' not in ns.stdout"
+
+# Grafana admin password: generated on the host once, stored only there and in the Secret.
+- name: Generate the Grafana admin password once
+  ansible.builtin.shell: |
+    umask 077
+    openssl rand -hex 16 | tr -d '\n' > /opt/monitoring/.grafana-admin-password
+  args:
+    creates: /opt/monitoring/.grafana-admin-password
+
+- name: Secret and ConfigMaps built from files
+  ansible.builtin.shell: >
+    set -o pipefail &&
+    {{ item }} --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  environment: { KUBECONFIG: /etc/rancher/k3s/k3s.yaml }
+  loop:
+    - kubectl -n monitoring create secret generic grafana-admin --from-file=password=/opt/monitoring/.grafana-admin-password
+    - kubectl -n monitoring create configmap prometheus-config --from-file=/opt/monitoring/prometheus/prometheus.yml --from-file=/opt/monitoring/prometheus/alert-rules.yml
+    - kubectl -n monitoring create configmap grafana-datasources --from-file=/opt/monitoring/grafana/provisioning/datasources.yaml
+    - kubectl -n monitoring create configmap grafana-dashboard-provider --from-file=/opt/monitoring/grafana/provisioning/dashboards.yaml
+    - kubectl -n monitoring create configmap grafana-dashboards --from-file=/opt/monitoring/grafana/dashboards/
+  register: cms
+  changed_when: "'unchanged' not in cms.stdout"
+  loop_control:
+    label: "{{ item.split(' ')[4:7] | join(' ') }}"
+
+- name: Monitoring workloads (node-exporter, kube-state-metrics, Prometheus, Grafana)
+  ansible.builtin.command: >
+    kubectl apply
+    -f /opt/monitoring/k8s/node-exporter.yaml
+    -f /opt/monitoring/k8s/kube-state-metrics.yaml
+    -f /opt/monitoring/k8s/prometheus.yaml
+    -f /opt/monitoring/k8s/grafana.yaml
+  environment: { KUBECONFIG: /etc/rancher/k3s/k3s.yaml }
+  register: workloads
+  changed_when: "'configured' in workloads.stdout or 'created' in workloads.stdout"
+
+# Prometheus reads its config only at start, so restart it when the rules or config changed.
+- name: Restart Prometheus if its config changed
+  ansible.builtin.command: kubectl -n monitoring rollout restart deployment/prometheus
+  environment: { KUBECONFIG: /etc/rancher/k3s/k3s.yaml }
+  when: cms.results[1].changed and not workloads.stdout is search('deployment.apps/prometheus created')
+
+- name: Wait for Prometheus and Grafana to be ready
+  ansible.builtin.command: kubectl -n monitoring rollout status deployment/{{ item }} --timeout=300s
+  environment: { KUBECONFIG: /etc/rancher/k3s/k3s.yaml }
+  loop: [prometheus, grafana]
+  changed_when: false
