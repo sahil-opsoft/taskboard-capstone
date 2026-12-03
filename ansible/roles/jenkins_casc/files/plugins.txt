@@ -15,3 +15,4 @@ credentials-binding
 timestamper
 junit
 sonar
+lockable-resources
