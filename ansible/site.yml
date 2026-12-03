@@ -8,6 +8,7 @@
 #   jenkins      Jenkins LTS from the official apt repository
 #   sonarqube    SonarQube + PostgreSQL in Docker
 #   k3s          single-node Kubernetes (includes Traefik ingress)
+#   monitoring   Prometheus, Grafana, node-exporter, kube-state-metrics on k3s
 #   housekeeping health-check script scheduled with cron
 #
 # Run it twice: the second run must report changed=0 (idempotent).
@@ -29,4 +30,5 @@
     - jenkins
     - sonarqube
     - k3s
+    - monitoring
     - housekeeping
