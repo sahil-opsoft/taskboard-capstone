@@ -1,0 +1,7 @@
+# Namespace: a separate area of the cluster for the app and everything it needs.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: taskboard
+  labels:
+    app.kubernetes.io/part-of: taskboard
