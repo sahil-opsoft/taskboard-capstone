@@ -1,11 +1,16 @@
 # ConfigMap: non-secret settings, given to the app as environment variables.
 # __APP_VERSION__ is replaced by the pipeline with the commit SHA of the build,
 # so /api/info shows exactly which version is running.
+# The NAME also carries the version: every release gets its own ConfigMap and the
+# Deployment points at it. "kubectl rollout undo" then restores the old pod template
+# AND its old config together (a shared, overwritten ConfigMap would not roll back).
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: taskboard-config
+  name: taskboard-config-__APP_VERSION__
   namespace: taskboard
+  labels:
+    app: taskboard
 data:
   APP_VERSION: "__APP_VERSION__"
   APP_ENVIRONMENT: "production"

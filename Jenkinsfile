@@ -130,7 +130,7 @@ pipeline {
                         # Fill in this build's version and image, then apply everything.
                         sed "s#__APP_VERSION__#${GIT_SHORT}#" k8s/configmap.yaml | kubectl apply -f -
                         kubectl apply -f k8s/service.yaml -f k8s/ingress.yaml
-                        sed "s#__IMAGE__#${IMAGE}#" k8s/deployment.yaml | kubectl apply -f -
+                        sed -e "s#__IMAGE__#${IMAGE}#" -e "s#__APP_VERSION__#${GIT_SHORT}#" k8s/deployment.yaml | kubectl apply -f -
 
                         # Wait for the rolling update. If it does not finish, roll back and fail the build.
                         if ! kubectl -n ${K8S_NS} rollout status deployment/taskboard --timeout=240s; then

@@ -43,7 +43,7 @@ spec:
               containerPort: 8080
           envFrom:
             - configMapRef:
-                name: taskboard-config
+                name: taskboard-config-__APP_VERSION__   # this release's own config
           env:
             - name: APP_SECRET_TOKEN
               valueFrom:
