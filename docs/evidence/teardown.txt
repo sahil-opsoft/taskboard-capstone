@@ -1,0 +1,1071 @@
+data.http.github_meta: Reading...
+data.http.github_meta: Read complete after 0s [id=https://api.github.com/meta]
+data.aws_availability_zones.available: Reading...
+data.aws_ssm_parameter.ubuntu: Reading...
+aws_ecr_repository.app: Refreshing state... [id=taskboard]
+aws_vpc.main: Refreshing state... [id=vpc-0724a853d24a7ac73]
+data.aws_iam_policy_document.ec2_assume: Reading...
+data.aws_caller_identity.current: Reading...
+aws_key_pair.host: Refreshing state... [id=capstone-key]
+data.aws_iam_policy_document.ec2_assume: Read complete after 0s [id=2851119427]
+aws_iam_role.host: Refreshing state... [id=capstone-ec2-role]
+data.aws_caller_identity.current: Read complete after 0s [id=124118675570]
+aws_s3_bucket.artifacts: Refreshing state... [id=capstone-artifacts-124118675570]
+data.aws_ssm_parameter.ubuntu: Read complete after 1s [id=/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id]
+data.aws_availability_zones.available: Read complete after 1s [id=ap-southeast-2]
+aws_ecr_lifecycle_policy.app: Refreshing state... [id=taskboard]
+aws_iam_instance_profile.host: Refreshing state... [id=capstone-ec2-profile]
+aws_internet_gateway.main: Refreshing state... [id=igw-0cbbf65965451e68f]
+aws_subnet.public: Refreshing state... [id=subnet-0263874725fb92bb2]
+aws_security_group.host: Refreshing state... [id=sg-0b70b9b0d6abf2418]
+aws_route_table.public: Refreshing state... [id=rtb-061d7da66f9930c16]
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.160/28"]: Refreshing state... [id=sgr-001b6f66615e28de8]
+aws_vpc_security_group_ingress_rule.github_webhook["140.82.112.0/20"]: Refreshing state... [id=sgr-002a30729b4ecb3e2]
+aws_vpc_security_group_egress_rule.all: Refreshing state... [id=sgr-0fa60f41ab34d7e1a]
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.106.48/28"]: Refreshing state... [id=sgr-0aa64c91a4d598c66]
+aws_vpc_security_group_ingress_rule.admin["9090"]: Refreshing state... [id=sgr-02a63262b9cfdf33c]
+aws_vpc_security_group_ingress_rule.admin["8080"]: Refreshing state... [id=sgr-02a38f31565a4e1d4]
+aws_vpc_security_group_ingress_rule.github_webhook["192.30.252.0/22"]: Refreshing state... [id=sgr-06303e8ee2fa7b27e]
+aws_instance.host: Refreshing state... [id=i-0c98ec4c30e6ac9d0]
+aws_vpc_security_group_ingress_rule.admin["22"]: Refreshing state... [id=sgr-0acae274bee98e848]
+aws_vpc_security_group_ingress_rule.admin["3000"]: Refreshing state... [id=sgr-03080a66ed1e3a916]
+aws_vpc_security_group_ingress_rule.admin["80"]: Refreshing state... [id=sgr-004e268b69eb81fec]
+aws_vpc_security_group_ingress_rule.github_webhook["185.199.108.0/22"]: Refreshing state... [id=sgr-0d527cb486d3296b0]
+aws_vpc_security_group_ingress_rule.github_webhook["143.55.64.0/20"]: Refreshing state... [id=sgr-05fc78db9da534233]
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.176/28"]: Refreshing state... [id=sgr-0f57d25e05db6a8a2]
+aws_vpc_security_group_ingress_rule.admin["9000"]: Refreshing state... [id=sgr-0d6d64c6569e39226]
+aws_s3_bucket_public_access_block.artifacts: Refreshing state... [id=capstone-artifacts-124118675570]
+data.aws_iam_policy_document.host: Reading...
+data.aws_iam_policy_document.host: Read complete after 0s [id=1318556401]
+aws_route_table_association.public: Refreshing state... [id=rtbassoc-087e1738613600774]
+aws_iam_role_policy.host: Refreshing state... [id=capstone-ec2-role:capstone-ec2-policy]
+aws_eip.host: Refreshing state... [id=eipalloc-0d6ca21764573cb95]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # aws_ecr_lifecycle_policy.app will be destroyed
+  - resource "aws_ecr_lifecycle_policy" "app" {
+      - id          = "taskboard" -> null
+      - policy      = jsonencode(
+            {
+              - rules = [
+                  - {
+                      - action       = {
+                          - type = "expire"
+                        }
+                      - description  = "Keep only the newest 15 images"
+                      - rulePriority = 1
+                      - selection    = {
+                          - countNumber = 15
+                          - countType   = "imageCountMoreThan"
+                          - tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        ) -> null
+      - region      = "ap-southeast-2" -> null
+      - registry_id = "124118675570" -> null
+      - repository  = "taskboard" -> null
+    }
+
+  # aws_ecr_repository.app will be destroyed
+  - resource "aws_ecr_repository" "app" {
+      - arn                  = "arn:aws:ecr:ap-southeast-2:124118675570:repository/taskboard" -> null
+      - force_delete         = true -> null
+      - id                   = "taskboard" -> null
+      - image_tag_mutability = "IMMUTABLE" -> null
+      - name                 = "taskboard" -> null
+      - region               = "ap-southeast-2" -> null
+      - registry_id          = "124118675570" -> null
+      - repository_url       = "124118675570.dkr.ecr.ap-southeast-2.amazonaws.com/taskboard" -> null
+      - tags                 = {} -> null
+      - tags_all             = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+
+      - encryption_configuration {
+          - encryption_type = "AES256" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - image_scanning_configuration {
+          - scan_on_push = true -> null
+        }
+    }
+
+  # aws_eip.host will be destroyed
+  - resource "aws_eip" "host" {
+      - allocation_id            = "eipalloc-0d6ca21764573cb95" -> null
+      - arn                      = "arn:aws:ec2:ap-southeast-2:124118675570:elastic-ip/eipalloc-0d6ca21764573cb95" -> null
+      - association_id           = "eipassoc-08834681b054f6583" -> null
+      - domain                   = "vpc" -> null
+      - id                       = "eipalloc-0d6ca21764573cb95" -> null
+      - instance                 = "i-0c98ec4c30e6ac9d0" -> null
+      - network_border_group     = "ap-southeast-2" -> null
+      - network_interface        = "eni-08e841e93fa6bcfff" -> null
+      - private_dns              = "ip-10-20-1-38.ap-southeast-2.compute.internal" -> null
+      - private_ip               = "10.20.1.38" -> null
+      - public_dns               = "ec2-13-54-41-127.ap-southeast-2.compute.amazonaws.com" -> null
+      - public_ip                = "13.54.41.127" -> null
+      - public_ipv4_pool         = "amazon" -> null
+      - region                   = "ap-southeast-2" -> null
+      - tags                     = {
+          - "Name" = "capstone-eip"
+        } -> null
+      - tags_all                 = {
+          - "ManagedBy" = "terraform"
+          - "Name"      = "capstone-eip"
+          - "Project"   = "capstone"
+        } -> null
+        # (5 unchanged attributes hidden)
+    }
+
+  # aws_iam_instance_profile.host will be destroyed
+  - resource "aws_iam_instance_profile" "host" {
+      - arn         = "arn:aws:iam::124118675570:instance-profile/capstone-ec2-profile" -> null
+      - create_date = "2026-12-02T13:16:41Z" -> null
+      - id          = "capstone-ec2-profile" -> null
+      - name        = "capstone-ec2-profile" -> null
+      - path        = "/" -> null
+      - role        = "capstone-ec2-role" -> null
+      - tags        = {} -> null
+      - tags_all    = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - unique_id   = "AIPARZZQMWBZJYJ72CBAK" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_iam_role.host will be destroyed
+  - resource "aws_iam_role" "host" {
+      - arn                   = "arn:aws:iam::124118675570:role/capstone-ec2-role" -> null
+      - assume_role_policy    = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "sts:AssumeRole"
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - Service = "ec2.amazonaws.com"
+                        }
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - create_date           = "2026-12-02T13:16:39Z" -> null
+      - force_detach_policies = false -> null
+      - id                    = "capstone-ec2-role" -> null
+      - managed_policy_arns   = [] -> null
+      - max_session_duration  = 3600 -> null
+      - name                  = "capstone-ec2-role" -> null
+      - path                  = "/" -> null
+      - tags                  = {} -> null
+      - tags_all              = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - unique_id             = "AROARZZQMWBZLEMONAQFA" -> null
+        # (3 unchanged attributes hidden)
+
+      - inline_policy {
+          - name   = "capstone-ec2-policy" -> null
+          - policy = jsonencode(
+                {
+                  - Statement = [
+                      - {
+                          - Action   = "ecr:GetAuthorizationToken"
+                          - Effect   = "Allow"
+                          - Resource = "*"
+                          - Sid      = "EcrLogin"
+                        },
+                      - {
+                          - Action   = [
+                              - "ecr:UploadLayerPart",
+                              - "ecr:PutImage",
+                              - "ecr:ListImages",
+                              - "ecr:InitiateLayerUpload",
+                              - "ecr:GetDownloadUrlForLayer",
+                              - "ecr:DescribeRepositories",
+                              - "ecr:DescribeImages",
+                              - "ecr:DescribeImageScanFindings",
+                              - "ecr:CompleteLayerUpload",
+                              - "ecr:BatchGetImage",
+                              - "ecr:BatchCheckLayerAvailability",
+                            ]
+                          - Effect   = "Allow"
+                          - Resource = "arn:aws:ecr:ap-southeast-2:124118675570:repository/taskboard"
+                          - Sid      = "EcrPushPullAppRepo"
+                        },
+                      - {
+                          - Action   = "s3:ListBucket"
+                          - Effect   = "Allow"
+                          - Resource = "arn:aws:s3:::capstone-artifacts-124118675570"
+                          - Sid      = "ArtifactsBucketList"
+                        },
+                      - {
+                          - Action   = [
+                              - "s3:PutObject",
+                              - "s3:GetObject",
+                              - "s3:DeleteObject",
+                            ]
+                          - Effect   = "Allow"
+                          - Resource = "arn:aws:s3:::capstone-artifacts-124118675570/*"
+                          - Sid      = "ArtifactsBucketObjects"
+                        },
+                    ]
+                  - Version   = "2012-10-17"
+                }
+            ) -> null
+        }
+    }
+
+  # aws_iam_role_policy.host will be destroyed
+  - resource "aws_iam_role_policy" "host" {
+      - id          = "capstone-ec2-role:capstone-ec2-policy" -> null
+      - name        = "capstone-ec2-policy" -> null
+      - policy      = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action   = "ecr:GetAuthorizationToken"
+                      - Effect   = "Allow"
+                      - Resource = "*"
+                      - Sid      = "EcrLogin"
+                    },
+                  - {
+                      - Action   = [
+                          - "ecr:UploadLayerPart",
+                          - "ecr:PutImage",
+                          - "ecr:ListImages",
+                          - "ecr:InitiateLayerUpload",
+                          - "ecr:GetDownloadUrlForLayer",
+                          - "ecr:DescribeRepositories",
+                          - "ecr:DescribeImages",
+                          - "ecr:DescribeImageScanFindings",
+                          - "ecr:CompleteLayerUpload",
+                          - "ecr:BatchGetImage",
+                          - "ecr:BatchCheckLayerAvailability",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:ecr:ap-southeast-2:124118675570:repository/taskboard"
+                      - Sid      = "EcrPushPullAppRepo"
+                    },
+                  - {
+                      - Action   = "s3:ListBucket"
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:s3:::capstone-artifacts-124118675570"
+                      - Sid      = "ArtifactsBucketList"
+                    },
+                  - {
+                      - Action   = [
+                          - "s3:PutObject",
+                          - "s3:GetObject",
+                          - "s3:DeleteObject",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:s3:::capstone-artifacts-124118675570/*"
+                      - Sid      = "ArtifactsBucketObjects"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - role        = "capstone-ec2-role" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_instance.host will be destroyed
+  - resource "aws_instance" "host" {
+      - ami                                  = "ami-02c7ddeb07637b5bf" -> null
+      - arn                                  = "arn:aws:ec2:ap-southeast-2:124118675570:instance/i-0c98ec4c30e6ac9d0" -> null
+      - associate_public_ip_address          = true -> null
+      - availability_zone                    = "ap-southeast-2a" -> null
+      - disable_api_stop                     = false -> null
+      - disable_api_termination              = false -> null
+      - ebs_optimized                        = false -> null
+      - force_destroy                        = false -> null
+      - get_password_data                    = false -> null
+      - hibernation                          = false -> null
+      - iam_instance_profile                 = "capstone-ec2-profile" -> null
+      - id                                   = "i-0c98ec4c30e6ac9d0" -> null
+      - instance_initiated_shutdown_behavior = "stop" -> null
+      - instance_state                       = "running" -> null
+      - instance_type                        = "m7i-flex.large" -> null
+      - ipv6_address_count                   = 0 -> null
+      - ipv6_addresses                       = [] -> null
+      - key_name                             = "capstone-key" -> null
+      - monitoring                           = false -> null
+      - placement_partition_number           = 0 -> null
+      - primary_network_interface_id         = "eni-08e841e93fa6bcfff" -> null
+      - private_dns                          = "ip-10-20-1-38.ap-southeast-2.compute.internal" -> null
+      - private_ip                           = "10.20.1.38" -> null
+      - public_dns                           = "ec2-13-54-41-127.ap-southeast-2.compute.amazonaws.com" -> null
+      - public_ip                            = "13.54.41.127" -> null
+      - region                               = "ap-southeast-2" -> null
+      - secondary_private_ips                = [] -> null
+      - security_groups                      = [] -> null
+      - source_dest_check                    = true -> null
+      - subnet_id                            = "subnet-0263874725fb92bb2" -> null
+      - tags                                 = {
+          - "Name" = "capstone-host"
+        } -> null
+      - tags_all                             = {
+          - "ManagedBy" = "terraform"
+          - "Name"      = "capstone-host"
+          - "Project"   = "capstone"
+        } -> null
+      - tenancy                              = "default" -> null
+      - user_data_replace_on_change          = false -> null
+      - vpc_security_group_ids               = [
+          - "sg-0b70b9b0d6abf2418",
+        ] -> null
+        # (7 unchanged attributes hidden)
+
+      - capacity_reservation_specification {
+          - capacity_reservation_preference = "open" -> null
+        }
+
+      - cpu_options {
+          - core_count            = 1 -> null
+          - threads_per_core      = 2 -> null
+            # (2 unchanged attributes hidden)
+        }
+
+      - enclave_options {
+          - enabled = false -> null
+        }
+
+      - maintenance_options {
+          - auto_recovery = "default" -> null
+        }
+
+      - metadata_options {
+          - http_endpoint               = "enabled" -> null
+          - http_protocol_ipv6          = "disabled" -> null
+          - http_put_response_hop_limit = 2 -> null
+          - http_tokens                 = "required" -> null
+          - instance_metadata_tags      = "disabled" -> null
+        }
+
+      - primary_network_interface {
+          - delete_on_termination = true -> null
+          - network_interface_id  = "eni-08e841e93fa6bcfff" -> null
+        }
+
+      - private_dns_name_options {
+          - enable_resource_name_dns_a_record    = false -> null
+          - enable_resource_name_dns_aaaa_record = false -> null
+          - hostname_type                        = "ip-name" -> null
+        }
+
+      - root_block_device {
+          - delete_on_termination = true -> null
+          - device_name           = "/dev/sda1" -> null
+          - encrypted             = true -> null
+          - iops                  = 3000 -> null
+          - kms_key_id            = "arn:aws:kms:ap-southeast-2:124118675570:key/cab1a42e-1e39-4174-b2cb-5ef3df73c450" -> null
+          - tags                  = {} -> null
+          - tags_all              = {
+              - "ManagedBy" = "terraform"
+              - "Project"   = "capstone"
+            } -> null
+          - throughput            = 125 -> null
+          - volume_id             = "vol-0cf1533198aa6866b" -> null
+          - volume_size           = 30 -> null
+          - volume_type           = "gp3" -> null
+        }
+    }
+
+  # aws_internet_gateway.main will be destroyed
+  - resource "aws_internet_gateway" "main" {
+      - arn      = "arn:aws:ec2:ap-southeast-2:124118675570:internet-gateway/igw-0cbbf65965451e68f" -> null
+      - id       = "igw-0cbbf65965451e68f" -> null
+      - owner_id = "124118675570" -> null
+      - region   = "ap-southeast-2" -> null
+      - tags     = {
+          - "Name" = "capstone-igw"
+        } -> null
+      - tags_all = {
+          - "ManagedBy" = "terraform"
+          - "Name"      = "capstone-igw"
+          - "Project"   = "capstone"
+        } -> null
+      - vpc_id   = "vpc-0724a853d24a7ac73" -> null
+    }
+
+  # aws_key_pair.host will be destroyed
+  - resource "aws_key_pair" "host" {
+      - arn             = "arn:aws:ec2:ap-southeast-2:124118675570:key-pair/capstone-key" -> null
+      - fingerprint     = "qBxKKWEAslDFS89/SVvXhpOJhHy81GH67RsxQ9KLuMg=" -> null
+      - id              = "capstone-key" -> null
+      - key_name        = "capstone-key" -> null
+      - key_pair_id     = "key-01e547ad2dbf5acbd" -> null
+      - key_type        = "ed25519" -> null
+      - public_key      = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBbHVz1pJBBxqvCH3+ecVdTrYCEf56ODihNUq8nAUzZI capstone-ansible" -> null
+      - region          = "ap-southeast-2" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_route_table.public will be destroyed
+  - resource "aws_route_table" "public" {
+      - arn              = "arn:aws:ec2:ap-southeast-2:124118675570:route-table/rtb-061d7da66f9930c16" -> null
+      - id               = "rtb-061d7da66f9930c16" -> null
+      - owner_id         = "124118675570" -> null
+      - propagating_vgws = [] -> null
+      - region           = "ap-southeast-2" -> null
+      - route            = [
+          - {
+              - cidr_block                 = "0.0.0.0/0"
+              - gateway_id                 = "igw-0cbbf65965451e68f"
+                # (12 unchanged attributes hidden)
+            },
+        ] -> null
+      - tags             = {
+          - "Name" = "capstone-public-rt"
+        } -> null
+      - tags_all         = {
+          - "ManagedBy" = "terraform"
+          - "Name"      = "capstone-public-rt"
+          - "Project"   = "capstone"
+        } -> null
+      - vpc_id           = "vpc-0724a853d24a7ac73" -> null
+    }
+
+  # aws_route_table_association.public will be destroyed
+  - resource "aws_route_table_association" "public" {
+      - id             = "rtbassoc-087e1738613600774" -> null
+      - region         = "ap-southeast-2" -> null
+      - route_table_id = "rtb-061d7da66f9930c16" -> null
+      - subnet_id      = "subnet-0263874725fb92bb2" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_s3_bucket.artifacts will be destroyed
+  - resource "aws_s3_bucket" "artifacts" {
+      - arn                         = "arn:aws:s3:::capstone-artifacts-124118675570" -> null
+      - bucket                      = "capstone-artifacts-124118675570" -> null
+      - bucket_domain_name          = "capstone-artifacts-124118675570.s3.amazonaws.com" -> null
+      - bucket_namespace            = "global" -> null
+      - bucket_region               = "ap-southeast-2" -> null
+      - bucket_regional_domain_name = "capstone-artifacts-124118675570.s3.ap-southeast-2.amazonaws.com" -> null
+      - force_destroy               = true -> null
+      - hosted_zone_id              = "Z1WCIGYICN2BYD" -> null
+      - id                          = "capstone-artifacts-124118675570" -> null
+      - object_lock_enabled         = false -> null
+      - region                      = "ap-southeast-2" -> null
+      - request_payer               = "BucketOwner" -> null
+      - tags                        = {} -> null
+      - tags_all                    = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+        # (3 unchanged attributes hidden)
+
+      - grant {
+          - id          = "c04663fbc9fcd6d85c87318016f9a3a53abd489d9a0dcd40094aef61df9593ea" -> null
+          - permissions = [
+              - "FULL_CONTROL",
+            ] -> null
+          - type        = "CanonicalUser" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - server_side_encryption_configuration {
+          - rule {
+              - bucket_key_enabled = false -> null
+
+              - apply_server_side_encryption_by_default {
+                  - sse_algorithm     = "AES256" -> null
+                    # (1 unchanged attribute hidden)
+                }
+            }
+        }
+
+      - versioning {
+          - enabled    = false -> null
+          - mfa_delete = false -> null
+        }
+    }
+
+  # aws_s3_bucket_public_access_block.artifacts will be destroyed
+  - resource "aws_s3_bucket_public_access_block" "artifacts" {
+      - block_public_acls       = true -> null
+      - block_public_policy     = true -> null
+      - bucket                  = "capstone-artifacts-124118675570" -> null
+      - id                      = "capstone-artifacts-124118675570" -> null
+      - ignore_public_acls      = true -> null
+      - region                  = "ap-southeast-2" -> null
+      - restrict_public_buckets = true -> null
+    }
+
+  # aws_security_group.host will be destroyed
+  - resource "aws_security_group" "host" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group/sg-0b70b9b0d6abf2418" -> null
+      - description            = "Capstone host - admin ports from my IP, Jenkins webhook from GitHub" -> null
+      - egress                 = [
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - description      = "All outbound traffic"
+              - from_port        = 0
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "-1"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 0
+            },
+        ] -> null
+      - id                     = "sg-0b70b9b0d6abf2418" -> null
+      - ingress                = [
+          - {
+              - cidr_blocks      = [
+                  - "<my-home-ip>/32",
+                ]
+              - description      = "Admin port 22 from my IP"
+              - from_port        = 22
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 22
+            },
+          - {
+              - cidr_blocks      = [
+                  - "<my-home-ip>/32",
+                ]
+              - description      = "Admin port 3000 from my IP"
+              - from_port        = 3000
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 3000
+            },
+          - {
+              - cidr_blocks      = [
+                  - "<my-home-ip>/32",
+                ]
+              - description      = "Admin port 80 from my IP"
+              - from_port        = 80
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 80
+            },
+          - {
+              - cidr_blocks      = [
+                  - "<my-home-ip>/32",
+                ]
+              - description      = "Admin port 8080 from my IP"
+              - from_port        = 8080
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 8080
+            },
+          - {
+              - cidr_blocks      = [
+                  - "<my-home-ip>/32",
+                ]
+              - description      = "Admin port 9000 from my IP"
+              - from_port        = 9000
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 9000
+            },
+          - {
+              - cidr_blocks      = [
+                  - "<my-home-ip>/32",
+                ]
+              - description      = "Admin port 9090 from my IP"
+              - from_port        = 9090
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 9090
+            },
+          - {
+              - cidr_blocks      = [
+                  - "9.234.98.160/28",
+                  - "9.234.98.176/28",
+                  - "185.199.108.0/22",
+                  - "140.82.112.0/20",
+                  - "143.55.64.0/20",
+                  - "9.234.106.48/28",
+                  - "192.30.252.0/22",
+                ]
+              - description      = "Jenkins webhook from GitHub"
+              - from_port        = 8080
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 8080
+            },
+        ] -> null
+      - name                   = "capstone-host-sg" -> null
+      - owner_id               = "124118675570" -> null
+      - region                 = "ap-southeast-2" -> null
+      - revoke_rules_on_delete = false -> null
+      - tags                   = {
+          - "Name" = "capstone-host-sg"
+        } -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Name"      = "capstone-host-sg"
+          - "Project"   = "capstone"
+        } -> null
+      - vpc_id                 = "vpc-0724a853d24a7ac73" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_subnet.public will be destroyed
+  - resource "aws_subnet" "public" {
+      - arn                                            = "arn:aws:ec2:ap-southeast-2:124118675570:subnet/subnet-0263874725fb92bb2" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "ap-southeast-2a" -> null
+      - availability_zone_id                           = "apse2-az1" -> null
+      - cidr_block                                     = "10.20.1.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-0263874725fb92bb2" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = true -> null
+      - owner_id                                       = "124118675570" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - region                                         = "ap-southeast-2" -> null
+      - tags                                           = {
+          - "Name" = "capstone-public-subnet"
+        } -> null
+      - tags_all                                       = {
+          - "ManagedBy" = "terraform"
+          - "Name"      = "capstone-public-subnet"
+          - "Project"   = "capstone"
+        } -> null
+      - vpc_id                                         = "vpc-0724a853d24a7ac73" -> null
+        # (5 unchanged attributes hidden)
+    }
+
+  # aws_vpc.main will be destroyed
+  - resource "aws_vpc" "main" {
+      - arn                                  = "arn:aws:ec2:ap-southeast-2:124118675570:vpc/vpc-0724a853d24a7ac73" -> null
+      - assign_generated_ipv6_cidr_block     = false -> null
+      - cidr_block                           = "10.20.0.0/16" -> null
+      - default_network_acl_id               = "acl-0e7f592715583bd5f" -> null
+      - default_route_table_id               = "rtb-00c8dd98aba383c48" -> null
+      - default_security_group_id            = "sg-0ca16b701cc572df5" -> null
+      - dhcp_options_id                      = "dopt-0009a6dc942f6b427" -> null
+      - enable_dns_hostnames                 = true -> null
+      - enable_dns_support                   = true -> null
+      - enable_network_address_usage_metrics = false -> null
+      - id                                   = "vpc-0724a853d24a7ac73" -> null
+      - instance_tenancy                     = "default" -> null
+      - ipv6_netmask_length                  = 0 -> null
+      - main_route_table_id                  = "rtb-00c8dd98aba383c48" -> null
+      - network_firewall_association         = [] -> null
+      - owner_id                             = "124118675570" -> null
+      - region                               = "ap-southeast-2" -> null
+      - tags                                 = {
+          - "Name" = "capstone-vpc"
+        } -> null
+      - tags_all                             = {
+          - "ManagedBy" = "terraform"
+          - "Name"      = "capstone-vpc"
+          - "Project"   = "capstone"
+        } -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_vpc_security_group_egress_rule.all will be destroyed
+  - resource "aws_vpc_security_group_egress_rule" "all" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0fa60f41ab34d7e1a" -> null
+      - cidr_ipv4              = "0.0.0.0/0" -> null
+      - description            = "All outbound traffic" -> null
+      - id                     = "sgr-0fa60f41ab34d7e1a" -> null
+      - ip_protocol            = "-1" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-0fa60f41ab34d7e1a" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["22"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "admin" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0acae274bee98e848" -> null
+      - cidr_ipv4              = "<my-home-ip>/32" -> null
+      - description            = "Admin port 22 from my IP" -> null
+      - from_port              = 22 -> null
+      - id                     = "sgr-0acae274bee98e848" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-0acae274bee98e848" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 22 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["3000"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "admin" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-03080a66ed1e3a916" -> null
+      - cidr_ipv4              = "<my-home-ip>/32" -> null
+      - description            = "Admin port 3000 from my IP" -> null
+      - from_port              = 3000 -> null
+      - id                     = "sgr-03080a66ed1e3a916" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-03080a66ed1e3a916" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 3000 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["80"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "admin" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-004e268b69eb81fec" -> null
+      - cidr_ipv4              = "<my-home-ip>/32" -> null
+      - description            = "Admin port 80 from my IP" -> null
+      - from_port              = 80 -> null
+      - id                     = "sgr-004e268b69eb81fec" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-004e268b69eb81fec" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 80 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["8080"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "admin" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-02a38f31565a4e1d4" -> null
+      - cidr_ipv4              = "<my-home-ip>/32" -> null
+      - description            = "Admin port 8080 from my IP" -> null
+      - from_port              = 8080 -> null
+      - id                     = "sgr-02a38f31565a4e1d4" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-02a38f31565a4e1d4" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 8080 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["9000"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "admin" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0d6d64c6569e39226" -> null
+      - cidr_ipv4              = "<my-home-ip>/32" -> null
+      - description            = "Admin port 9000 from my IP" -> null
+      - from_port              = 9000 -> null
+      - id                     = "sgr-0d6d64c6569e39226" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-0d6d64c6569e39226" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 9000 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["9090"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "admin" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-02a63262b9cfdf33c" -> null
+      - cidr_ipv4              = "<my-home-ip>/32" -> null
+      - description            = "Admin port 9090 from my IP" -> null
+      - from_port              = 9090 -> null
+      - id                     = "sgr-02a63262b9cfdf33c" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-02a63262b9cfdf33c" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 9090 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["140.82.112.0/20"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-002a30729b4ecb3e2" -> null
+      - cidr_ipv4              = "140.82.112.0/20" -> null
+      - description            = "Jenkins webhook from GitHub" -> null
+      - from_port              = 8080 -> null
+      - id                     = "sgr-002a30729b4ecb3e2" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-002a30729b4ecb3e2" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 8080 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["143.55.64.0/20"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-05fc78db9da534233" -> null
+      - cidr_ipv4              = "143.55.64.0/20" -> null
+      - description            = "Jenkins webhook from GitHub" -> null
+      - from_port              = 8080 -> null
+      - id                     = "sgr-05fc78db9da534233" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-05fc78db9da534233" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 8080 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["185.199.108.0/22"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0d527cb486d3296b0" -> null
+      - cidr_ipv4              = "185.199.108.0/22" -> null
+      - description            = "Jenkins webhook from GitHub" -> null
+      - from_port              = 8080 -> null
+      - id                     = "sgr-0d527cb486d3296b0" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-0d527cb486d3296b0" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 8080 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["192.30.252.0/22"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-06303e8ee2fa7b27e" -> null
+      - cidr_ipv4              = "192.30.252.0/22" -> null
+      - description            = "Jenkins webhook from GitHub" -> null
+      - from_port              = 8080 -> null
+      - id                     = "sgr-06303e8ee2fa7b27e" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-06303e8ee2fa7b27e" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 8080 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["9.234.106.48/28"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0aa64c91a4d598c66" -> null
+      - cidr_ipv4              = "9.234.106.48/28" -> null
+      - description            = "Jenkins webhook from GitHub" -> null
+      - from_port              = 8080 -> null
+      - id                     = "sgr-0aa64c91a4d598c66" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-0aa64c91a4d598c66" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 8080 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.160/28"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-001b6f66615e28de8" -> null
+      - cidr_ipv4              = "9.234.98.160/28" -> null
+      - description            = "Jenkins webhook from GitHub" -> null
+      - from_port              = 8080 -> null
+      - id                     = "sgr-001b6f66615e28de8" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-001b6f66615e28de8" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 8080 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.176/28"] will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      - arn                    = "arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0f57d25e05db6a8a2" -> null
+      - cidr_ipv4              = "9.234.98.176/28" -> null
+      - description            = "Jenkins webhook from GitHub" -> null
+      - from_port              = 8080 -> null
+      - id                     = "sgr-0f57d25e05db6a8a2" -> null
+      - ip_protocol            = "tcp" -> null
+      - region                 = "ap-southeast-2" -> null
+      - security_group_id      = "sg-0b70b9b0d6abf2418" -> null
+      - security_group_rule_id = "sgr-0f57d25e05db6a8a2" -> null
+      - tags_all               = {
+          - "ManagedBy" = "terraform"
+          - "Project"   = "capstone"
+        } -> null
+      - to_port                = 8080 -> null
+    }
+
+Plan: 0 to add, 0 to change, 30 to destroy.
+
+Changes to Outputs:
+  - ami_id             = "ami-02c7ddeb07637b5bf" -> null
+  - app_url            = "http://13.54.41.127/api/info" -> null
+  - artifacts_bucket   = "capstone-artifacts-124118675570" -> null
+  - ecr_repository_url = "124118675570.dkr.ecr.ap-southeast-2.amazonaws.com/taskboard" -> null
+  - github_hook_cidrs  = [
+      - "9.234.106.48/28",
+      - "9.234.98.160/28",
+      - "9.234.98.176/28",
+      - "192.30.252.0/22",
+      - "185.199.108.0/22",
+      - "140.82.112.0/20",
+      - "143.55.64.0/20",
+    ] -> null
+  - github_webhook_url = "http://13.54.41.127:8080/github-webhook/" -> null
+  - grafana_url        = "http://13.54.41.127:3000" -> null
+  - instance_id        = "i-0c98ec4c30e6ac9d0" -> null
+  - jenkins_url        = "http://13.54.41.127:8080" -> null
+  - public_ip          = "13.54.41.127" -> null
+  - sonarqube_url      = "http://13.54.41.127:9000" -> null
+  - ssh_command        = "ssh -i ~/.ssh/capstone ubuntu@13.54.41.127" -> null
+aws_vpc_security_group_ingress_rule.admin["9090"]: Destroying... [id=sgr-02a63262b9cfdf33c]
+aws_iam_role_policy.host: Destroying... [id=capstone-ec2-role:capstone-ec2-policy]
+aws_route_table_association.public: Destroying... [id=rtbassoc-087e1738613600774]
+aws_vpc_security_group_ingress_rule.admin["22"]: Destroying... [id=sgr-0acae274bee98e848]
+aws_eip.host: Destroying... [id=eipalloc-0d6ca21764573cb95]
+aws_ecr_lifecycle_policy.app: Destroying... [id=taskboard]
+aws_vpc_security_group_ingress_rule.admin["8080"]: Destroying... [id=sgr-02a38f31565a4e1d4]
+aws_vpc_security_group_ingress_rule.admin["9000"]: Destroying... [id=sgr-0d6d64c6569e39226]
+aws_vpc_security_group_ingress_rule.admin["80"]: Destroying... [id=sgr-004e268b69eb81fec]
+aws_vpc_security_group_egress_rule.all: Destroying... [id=sgr-0fa60f41ab34d7e1a]
+aws_iam_role_policy.host: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.github_webhook["140.82.112.0/20"]: Destroying... [id=sgr-002a30729b4ecb3e2]
+aws_ecr_lifecycle_policy.app: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.github_webhook["192.30.252.0/22"]: Destroying... [id=sgr-06303e8ee2fa7b27e]
+aws_vpc_security_group_ingress_rule.admin["9000"]: Destruction complete after 2s
+aws_vpc_security_group_ingress_rule.github_webhook["185.199.108.0/22"]: Destroying... [id=sgr-0d527cb486d3296b0]
+aws_vpc_security_group_ingress_rule.admin["9090"]: Destruction complete after 2s
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.106.48/28"]: Destroying... [id=sgr-0aa64c91a4d598c66]
+aws_vpc_security_group_ingress_rule.admin["22"]: Destruction complete after 2s
+aws_vpc_security_group_ingress_rule.github_webhook["143.55.64.0/20"]: Destroying... [id=sgr-05fc78db9da534233]
+aws_vpc_security_group_egress_rule.all: Destruction complete after 2s
+aws_vpc_security_group_ingress_rule.admin["3000"]: Destroying... [id=sgr-03080a66ed1e3a916]
+aws_vpc_security_group_ingress_rule.admin["80"]: Destruction complete after 2s
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.160/28"]: Destroying... [id=sgr-001b6f66615e28de8]
+aws_vpc_security_group_ingress_rule.admin["8080"]: Destruction complete after 2s
+aws_s3_bucket_public_access_block.artifacts: Destroying... [id=capstone-artifacts-124118675570]
+aws_route_table_association.public: Destruction complete after 2s
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.176/28"]: Destroying... [id=sgr-0f57d25e05db6a8a2]
+aws_vpc_security_group_ingress_rule.github_webhook["192.30.252.0/22"]: Destruction complete after 1s
+aws_ecr_repository.app: Destroying... [id=taskboard]
+aws_vpc_security_group_ingress_rule.github_webhook["140.82.112.0/20"]: Destruction complete after 1s
+aws_route_table.public: Destroying... [id=rtb-061d7da66f9930c16]
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.106.48/28"]: Destruction complete after 0s
+aws_vpc_security_group_ingress_rule.github_webhook["185.199.108.0/22"]: Destruction complete after 0s
+aws_vpc_security_group_ingress_rule.github_webhook["143.55.64.0/20"]: Destruction complete after 0s
+aws_vpc_security_group_ingress_rule.admin["3000"]: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.160/28"]: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.176/28"]: Destruction complete after 1s
+aws_ecr_repository.app: Destruction complete after 1s
+aws_s3_bucket_public_access_block.artifacts: Destruction complete after 1s
+aws_s3_bucket.artifacts: Destroying... [id=capstone-artifacts-124118675570]
+aws_eip.host: Destruction complete after 3s
+aws_instance.host: Destroying... [id=i-0c98ec4c30e6ac9d0]
+aws_route_table.public: Destruction complete after 2s
+aws_internet_gateway.main: Destroying... [id=igw-0cbbf65965451e68f]
+aws_s3_bucket.artifacts: Destruction complete after 1s
+aws_instance.host: Still destroying... [id=i-0c98ec4c30e6ac9d0, 00m10s elapsed]
+aws_internet_gateway.main: Still destroying... [id=igw-0cbbf65965451e68f, 00m10s elapsed]
+aws_instance.host: Still destroying... [id=i-0c98ec4c30e6ac9d0, 00m20s elapsed]
+aws_internet_gateway.main: Still destroying... [id=igw-0cbbf65965451e68f, 00m20s elapsed]
+aws_instance.host: Still destroying... [id=i-0c98ec4c30e6ac9d0, 00m30s elapsed]
+aws_internet_gateway.main: Still destroying... [id=igw-0cbbf65965451e68f, 00m30s elapsed]
+aws_internet_gateway.main: Destruction complete after 30s
+aws_instance.host: Destruction complete after 33s
+aws_iam_instance_profile.host: Destroying... [id=capstone-ec2-profile]
+aws_key_pair.host: Destroying... [id=capstone-key]
+aws_subnet.public: Destroying... [id=subnet-0263874725fb92bb2]
+aws_security_group.host: Destroying... [id=sg-0b70b9b0d6abf2418]
+aws_key_pair.host: Destruction complete after 0s
+aws_iam_instance_profile.host: Destruction complete after 0s
+aws_iam_role.host: Destroying... [id=capstone-ec2-role]
+aws_subnet.public: Destruction complete after 1s
+aws_iam_role.host: Destruction complete after 1s
+aws_security_group.host: Destruction complete after 1s
+aws_vpc.main: Destroying... [id=vpc-0724a853d24a7ac73]
+aws_vpc.main: Destruction complete after 2s
+Releasing state lock. This may take a few moments...
+
+Destroy complete! Resources: 30 destroyed.
+--- Terraform state entries (expect 0):
+0
+--- Resources still tagged Project=capstone (expect only the state bucket):
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0aa64c91a4d598c66
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-002a30729b4ecb3e2
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0acae274bee98e848
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-06303e8ee2fa7b27e
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-03080a66ed1e3a916
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-001b6f66615e28de8
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-05fc78db9da534233
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-02a38f31565a4e1d4
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0fa60f41ab34d7e1a
+arn:aws:ec2:ap-southeast-2:124118675570:instance/i-0c98ec4c30e6ac9d0
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-004e268b69eb81fec
+arn:aws:s3:::capstone-tfstate-124118675570
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0f57d25e05db6a8a2
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-02a63262b9cfdf33c
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0d527cb486d3296b0
+arn:aws:ec2:ap-southeast-2:124118675570:volume/vol-0cf1533198aa6866b
+arn:aws:ec2:ap-southeast-2:124118675570:security-group-rule/sgr-0d6d64c6569e39226
+--- Running or stopped capstone instances (expect none):

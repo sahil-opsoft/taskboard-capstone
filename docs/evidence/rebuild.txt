@@ -1,0 +1,1180 @@
+[19:09:51] 1/4 Terraform apply
+data.http.github_meta: Reading...
+data.http.github_meta: Read complete after 0s [id=https://api.github.com/meta]
+data.aws_availability_zones.available: Reading...
+data.aws_caller_identity.current: Reading...
+data.aws_iam_policy_document.ec2_assume: Reading...
+data.aws_ssm_parameter.ubuntu: Reading...
+data.aws_iam_policy_document.ec2_assume: Read complete after 0s [id=2851119427]
+data.aws_caller_identity.current: Read complete after 1s [id=124118675570]
+data.aws_availability_zones.available: Read complete after 2s [id=ap-southeast-2]
+data.aws_ssm_parameter.ubuntu: Read complete after 2s [id=/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # data.aws_iam_policy_document.host will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "host" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "ecr:GetAuthorizationToken",
+            ]
+          + resources = [
+              + "*",
+            ]
+          + sid       = "EcrLogin"
+        }
+      + statement {
+          + actions   = [
+              + "ecr:BatchCheckLayerAvailability",
+              + "ecr:BatchGetImage",
+              + "ecr:CompleteLayerUpload",
+              + "ecr:DescribeImageScanFindings",
+              + "ecr:DescribeImages",
+              + "ecr:DescribeRepositories",
+              + "ecr:GetDownloadUrlForLayer",
+              + "ecr:InitiateLayerUpload",
+              + "ecr:ListImages",
+              + "ecr:PutImage",
+              + "ecr:UploadLayerPart",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "EcrPushPullAppRepo"
+        }
+      + statement {
+          + actions   = [
+              + "s3:ListBucket",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "ArtifactsBucketList"
+        }
+      + statement {
+          + actions   = [
+              + "s3:DeleteObject",
+              + "s3:GetObject",
+              + "s3:PutObject",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "ArtifactsBucketObjects"
+        }
+    }
+
+  # aws_ecr_lifecycle_policy.app will be created
+  + resource "aws_ecr_lifecycle_policy" "app" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "Keep only the newest 15 images"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 15
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + region      = "ap-southeast-2"
+      + registry_id = (known after apply)
+      + repository  = "taskboard"
+    }
+
+  # aws_ecr_repository.app will be created
+  + resource "aws_ecr_repository" "app" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "taskboard"
+      + region               = "ap-southeast-2"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # aws_eip.host will be created
+  + resource "aws_eip" "host" {
+      + allocation_id        = (known after apply)
+      + arn                  = (known after apply)
+      + association_id       = (known after apply)
+      + carrier_ip           = (known after apply)
+      + customer_owned_ip    = (known after apply)
+      + domain               = "vpc"
+      + id                   = (known after apply)
+      + instance             = (known after apply)
+      + ipam_pool_id         = (known after apply)
+      + network_border_group = (known after apply)
+      + network_interface    = (known after apply)
+      + private_dns          = (known after apply)
+      + private_ip           = (known after apply)
+      + ptr_record           = (known after apply)
+      + public_dns           = (known after apply)
+      + public_ip            = (known after apply)
+      + public_ipv4_pool     = (known after apply)
+      + region               = "ap-southeast-2"
+      + tags                 = {
+          + "Name" = "capstone-eip"
+        }
+      + tags_all             = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "capstone-eip"
+          + "Project"   = "capstone"
+        }
+    }
+
+  # aws_iam_instance_profile.host will be created
+  + resource "aws_iam_instance_profile" "host" {
+      + arn         = (known after apply)
+      + create_date = (known after apply)
+      + id          = (known after apply)
+      + name        = "capstone-ec2-profile"
+      + name_prefix = (known after apply)
+      + path        = "/"
+      + role        = "capstone-ec2-role"
+      + tags_all    = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + unique_id   = (known after apply)
+    }
+
+  # aws_iam_role.host will be created
+  + resource "aws_iam_role" "host" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "ec2.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "capstone-ec2-role"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # aws_iam_role_policy.host will be created
+  + resource "aws_iam_role_policy" "host" {
+      + id          = (known after apply)
+      + name        = "capstone-ec2-policy"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # aws_instance.host will be created
+  + resource "aws_instance" "host" {
+      + ami                                  = "ami-06f2a517161a81b87"
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = (known after apply)
+      + availability_zone                    = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + force_destroy                        = false
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = "capstone-ec2-profile"
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "m7i-flex.large"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = "capstone-key"
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_group_id                   = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + region                               = "ap-southeast-2"
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "capstone-host"
+        }
+      + tags_all                             = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "capstone-host"
+          + "Project"   = "capstone"
+        }
+      + tenancy                              = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = 2
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + primary_network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 30
+          + volume_type           = "gp3"
+        }
+
+      + secondary_network_interface (known after apply)
+    }
+
+  # aws_internet_gateway.main will be created
+  + resource "aws_internet_gateway" "main" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + owner_id = (known after apply)
+      + region   = "ap-southeast-2"
+      + tags     = {
+          + "Name" = "capstone-igw"
+        }
+      + tags_all = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "capstone-igw"
+          + "Project"   = "capstone"
+        }
+      + vpc_id   = (known after apply)
+    }
+
+  # aws_key_pair.host will be created
+  + resource "aws_key_pair" "host" {
+      + arn             = (known after apply)
+      + fingerprint     = (known after apply)
+      + id              = (known after apply)
+      + key_name        = "capstone-key"
+      + key_name_prefix = (known after apply)
+      + key_pair_id     = (known after apply)
+      + key_type        = (known after apply)
+      + public_key      = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBbHVz1pJBBxqvCH3+ecVdTrYCEf56ODihNUq8nAUzZI capstone-ansible"
+      + region          = "ap-southeast-2"
+      + tags_all        = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+    }
+
+  # aws_route_table.public will be created
+  + resource "aws_route_table" "public" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + region           = "ap-southeast-2"
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + gateway_id                 = (known after apply)
+                # (12 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "capstone-public-rt"
+        }
+      + tags_all         = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "capstone-public-rt"
+          + "Project"   = "capstone"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # aws_route_table_association.public will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + region         = "ap-southeast-2"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_s3_bucket.artifacts will be created
+  + resource "aws_s3_bucket" "artifacts" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "capstone-artifacts-124118675570"
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = true
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "ap-southeast-2"
+      + request_payer               = (known after apply)
+      + tags_all                    = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # aws_s3_bucket_public_access_block.artifacts will be created
+  + resource "aws_s3_bucket_public_access_block" "artifacts" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "ap-southeast-2"
+      + restrict_public_buckets = true
+    }
+
+  # aws_security_group.host will be created
+  + resource "aws_security_group" "host" {
+      + arn                    = (known after apply)
+      + description            = "Capstone host - admin ports from my IP, Jenkins webhook from GitHub"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "capstone-host-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "ap-southeast-2"
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "capstone-host-sg"
+        }
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "capstone-host-sg"
+          + "Project"   = "capstone"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_subnet.public will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "ap-southeast-2a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.1.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = true
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "ap-southeast-2"
+      + tags                                           = {
+          + "Name" = "capstone-public-subnet"
+        }
+      + tags_all                                       = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "capstone-public-subnet"
+          + "Project"   = "capstone"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_vpc.main will be created
+  + resource "aws_vpc" "main" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.20.0.0/16"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_dns_support                   = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + instance_tenancy                     = "default"
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + network_firewall_association         = (known after apply)
+      + owner_id                             = (known after apply)
+      + region                               = "ap-southeast-2"
+      + tags                                 = {
+          + "Name" = "capstone-vpc"
+        }
+      + tags_all                             = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "capstone-vpc"
+          + "Project"   = "capstone"
+        }
+    }
+
+  # aws_vpc_security_group_egress_rule.all will be created
+  + resource "aws_vpc_security_group_egress_rule" "all" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "All outbound traffic"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["22"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "admin" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "<my-home-ip>/32"
+      + description            = "Admin port 22 from my IP"
+      + from_port              = 22
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 22
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["3000"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "admin" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "<my-home-ip>/32"
+      + description            = "Admin port 3000 from my IP"
+      + from_port              = 3000
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 3000
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["80"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "admin" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "<my-home-ip>/32"
+      + description            = "Admin port 80 from my IP"
+      + from_port              = 80
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 80
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["8080"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "admin" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "<my-home-ip>/32"
+      + description            = "Admin port 8080 from my IP"
+      + from_port              = 8080
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 8080
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["9000"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "admin" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "<my-home-ip>/32"
+      + description            = "Admin port 9000 from my IP"
+      + from_port              = 9000
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 9000
+    }
+
+  # aws_vpc_security_group_ingress_rule.admin["9090"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "admin" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "<my-home-ip>/32"
+      + description            = "Admin port 9090 from my IP"
+      + from_port              = 9090
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 9090
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["140.82.112.0/20"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "140.82.112.0/20"
+      + description            = "Jenkins webhook from GitHub"
+      + from_port              = 8080
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 8080
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["143.55.64.0/20"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "143.55.64.0/20"
+      + description            = "Jenkins webhook from GitHub"
+      + from_port              = 8080
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 8080
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["185.199.108.0/22"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "185.199.108.0/22"
+      + description            = "Jenkins webhook from GitHub"
+      + from_port              = 8080
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 8080
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["192.30.252.0/22"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "192.30.252.0/22"
+      + description            = "Jenkins webhook from GitHub"
+      + from_port              = 8080
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 8080
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["9.234.106.48/28"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "9.234.106.48/28"
+      + description            = "Jenkins webhook from GitHub"
+      + from_port              = 8080
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 8080
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.160/28"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "9.234.98.160/28"
+      + description            = "Jenkins webhook from GitHub"
+      + from_port              = 8080
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 8080
+    }
+
+  # aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.176/28"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "github_webhook" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "9.234.98.176/28"
+      + description            = "Jenkins webhook from GitHub"
+      + from_port              = 8080
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "ap-southeast-2"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "capstone"
+        }
+      + to_port                = 8080
+    }
+
+Plan: 30 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + ami_id             = "ami-06f2a517161a81b87"
+  + app_url            = (known after apply)
+  + artifacts_bucket   = "capstone-artifacts-124118675570"
+  + ecr_repository_url = (known after apply)
+  + github_hook_cidrs  = [
+      + "9.234.106.48/28",
+      + "9.234.98.160/28",
+      + "9.234.98.176/28",
+      + "192.30.252.0/22",
+      + "185.199.108.0/22",
+      + "140.82.112.0/20",
+      + "143.55.64.0/20",
+    ]
+  + github_webhook_url = (known after apply)
+  + grafana_url        = (known after apply)
+  + instance_id        = (known after apply)
+  + jenkins_url        = (known after apply)
+  + public_ip          = (known after apply)
+  + sonarqube_url      = (known after apply)
+  + ssh_command        = (known after apply)
+aws_key_pair.host: Creating...
+aws_iam_role.host: Creating...
+aws_vpc.main: Creating...
+aws_ecr_repository.app: Creating...
+aws_s3_bucket.artifacts: Creating...
+aws_iam_role.host: Creation complete after 2s [id=capstone-ec2-role]
+aws_iam_instance_profile.host: Creating...
+aws_key_pair.host: Creation complete after 2s [id=capstone-key]
+aws_ecr_repository.app: Creation complete after 2s [id=taskboard]
+aws_ecr_lifecycle_policy.app: Creating...
+aws_ecr_lifecycle_policy.app: Creation complete after 1s [id=taskboard]
+aws_vpc.main: Creation complete after 6s [id=vpc-037f0c67becd14db8]
+aws_internet_gateway.main: Creating...
+aws_security_group.host: Creating...
+aws_subnet.public: Creating...
+aws_s3_bucket.artifacts: Creation complete after 6s [id=capstone-artifacts-124118675570]
+data.aws_iam_policy_document.host: Reading...
+aws_s3_bucket_public_access_block.artifacts: Creating...
+data.aws_iam_policy_document.host: Read complete after 0s [id=1318556401]
+aws_iam_role_policy.host: Creating...
+aws_iam_role_policy.host: Creation complete after 1s [id=capstone-ec2-role:capstone-ec2-policy]
+aws_s3_bucket_public_access_block.artifacts: Creation complete after 1s [id=capstone-artifacts-124118675570]
+aws_internet_gateway.main: Creation complete after 2s [id=igw-08df72a696409935d]
+aws_route_table.public: Creating...
+aws_iam_instance_profile.host: Creation complete after 7s [id=capstone-ec2-profile]
+aws_security_group.host: Creation complete after 5s [id=sg-09b1bc906a773bb0d]
+aws_vpc_security_group_ingress_rule.github_webhook["185.199.108.0/22"]: Creating...
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.176/28"]: Creating...
+aws_vpc_security_group_ingress_rule.admin["8080"]: Creating...
+aws_vpc_security_group_ingress_rule.github_webhook["192.30.252.0/22"]: Creating...
+aws_vpc_security_group_ingress_rule.github_webhook["143.55.64.0/20"]: Creating...
+aws_vpc_security_group_egress_rule.all: Creating...
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.106.48/28"]: Creating...
+aws_vpc_security_group_ingress_rule.github_webhook["140.82.112.0/20"]: Creating...
+aws_vpc_security_group_ingress_rule.github_webhook["192.30.252.0/22"]: Creation complete after 1s [id=sgr-0d3310ff973eef331]
+aws_vpc_security_group_ingress_rule.admin["8080"]: Creation complete after 1s [id=sgr-0821c68279ede1169]
+aws_vpc_security_group_ingress_rule.github_webhook["185.199.108.0/22"]: Creation complete after 1s [id=sgr-0fa9963985246cc1e]
+aws_vpc_security_group_egress_rule.all: Creation complete after 1s [id=sgr-0f9bcd50bfa568294]
+aws_vpc_security_group_ingress_rule.admin["22"]: Creating...
+aws_vpc_security_group_ingress_rule.admin["9000"]: Creating...
+aws_vpc_security_group_ingress_rule.admin["80"]: Creating...
+aws_vpc_security_group_ingress_rule.admin["9090"]: Creating...
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.176/28"]: Creation complete after 1s [id=sgr-0f3670e8850ec2f63]
+aws_vpc_security_group_ingress_rule.admin["3000"]: Creating...
+aws_route_table.public: Creation complete after 4s [id=rtb-01769dc7ce88144b6]
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.160/28"]: Creating...
+aws_vpc_security_group_ingress_rule.github_webhook["143.55.64.0/20"]: Creation complete after 1s [id=sgr-059b5c9149536823a]
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.106.48/28"]: Creation complete after 2s [id=sgr-0fbecf3847b739a11]
+aws_vpc_security_group_ingress_rule.github_webhook["140.82.112.0/20"]: Creation complete after 2s [id=sgr-05e9c6a76f5a639e5]
+aws_vpc_security_group_ingress_rule.admin["22"]: Creation complete after 1s [id=sgr-0522768c6d87e1eea]
+aws_vpc_security_group_ingress_rule.admin["80"]: Creation complete after 1s [id=sgr-0394652b2ce8f0bef]
+aws_vpc_security_group_ingress_rule.admin["3000"]: Creation complete after 1s [id=sgr-0fc5faf63ba3d1c86]
+aws_vpc_security_group_ingress_rule.admin["9090"]: Creation complete after 1s [id=sgr-0cfd0c4fbff231bfb]
+aws_vpc_security_group_ingress_rule.github_webhook["9.234.98.160/28"]: Creation complete after 1s [id=sgr-0e6a83d3362c0cb89]
+aws_vpc_security_group_ingress_rule.admin["9000"]: Creation complete after 1s [id=sgr-081e09164ff48fe13]
+aws_subnet.public: Still creating... [00m10s elapsed]
+aws_subnet.public: Creation complete after 14s [id=subnet-07110ee0408c15d38]
+aws_route_table_association.public: Creating...
+aws_instance.host: Creating...
+aws_route_table_association.public: Creation complete after 1s [id=rtbassoc-08980abf2ecbd3cd1]
+aws_instance.host: Still creating... [00m10s elapsed]
+aws_instance.host: Creation complete after 16s [id=i-0547f170f6e4055f8]
+aws_eip.host: Creating...
+aws_eip.host: Creation complete after 4s [id=eipalloc-02b01e7991645e362]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 30 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ami_id = "ami-06f2a517161a81b87"
+app_url = "http://16.178.201.94/api/info"
+artifacts_bucket = "capstone-artifacts-124118675570"
+ecr_repository_url = "124118675570.dkr.ecr.ap-southeast-2.amazonaws.com/taskboard"
+github_hook_cidrs = [
+  "9.234.106.48/28",
+  "9.234.98.160/28",
+  "9.234.98.176/28",
+  "192.30.252.0/22",
+  "185.199.108.0/22",
+  "140.82.112.0/20",
+  "143.55.64.0/20",
+]
+github_webhook_url = "http://16.178.201.94:8080/github-webhook/"
+grafana_url = "http://16.178.201.94:3000"
+instance_id = "i-0547f170f6e4055f8"
+jenkins_url = "http://16.178.201.94:8080"
+public_ip = "16.178.201.94"
+sonarqube_url = "http://16.178.201.94:9000"
+ssh_command = "ssh -i ~/.ssh/capstone ubuntu@16.178.201.94"
+[19:11:08] 2/4 Ansible inventory from the Terraform output
+wrote ansible/inventory.ini for 16.178.201.94
+[19:11:23] 3/4 Ansible (first run configures everything)
+
+PLAY [Configure the capstone host] *********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [capstone-host]
+
+TASK [Wait until the host accepts SSH (useful right after terraform apply)] ****
+ok: [capstone-host]
+
+TASK [common : Install base packages] ******************************************
+changed: [capstone-host]
+
+TASK [common : Create the non-root working user] *******************************
+changed: [capstone-host]
+
+TASK [common : Allow the working user to log in with the capstone SSH key] *****
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: Importing 'to_native' from 'ansible.module_utils._text' is deprecated. This feature will be removed from ansible-core version 2.24. Use ansible.module_utils.common.text.converters instead.
+changed: [capstone-host]
+
+TASK [common : Let the working user use sudo without a password (it has no password at all)] ***
+changed: [capstone-host]
+
+TASK [common : Harden SSH - keys only, no passwords, no root login] ************
+changed: [capstone-host]
+
+TASK [common : Kernel settings (persisted in /etc/sysctl.d and applied now)] ***
+changed: [capstone-host] => (item={'key': 'vm.max_map_count', 'value': 524288})
+changed: [capstone-host] => (item={'key': 'fs.file-max', 'value': 131072})
+
+TASK [java : Install JDKs and Maven] *******************************************
+changed: [capstone-host]
+
+TASK [docker : Install Docker engine, compose plugin and buildx] ***************
+changed: [capstone-host]
+
+TASK [docker : Docker is enabled and running] **********************************
+ok: [capstone-host]
+
+TASK [docker : Working user may run docker without sudo] ***********************
+changed: [capstone-host]
+
+TASK [ci_tools : Download AWS CLI v2 (pinned version)] *************************
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+changed: [capstone-host]
+
+TASK [ci_tools : Unpack AWS CLI v2] ********************************************
+changed: [capstone-host]
+
+TASK [ci_tools : Install AWS CLI v2] *******************************************
+changed: [capstone-host]
+
+TASK [ci_tools : Download Trivy (checksum verified against the release checksums file)] ***
+changed: [capstone-host]
+
+TASK [ci_tools : Install the Trivy binary] *************************************
+changed: [capstone-host]
+
+TASK [jenkins : Jenkins repository signing key] ********************************
+changed: [capstone-host]
+
+TASK [jenkins : Jenkins apt repository] ****************************************
+changed: [capstone-host]
+
+TASK [jenkins : Install Jenkins] ***********************************************
+changed: [capstone-host]
+
+TASK [jenkins : Jenkins may use Docker (build and push images)] ****************
+changed: [capstone-host]
+
+TASK [jenkins : Jenkins is enabled and running] ********************************
+ok: [capstone-host]
+
+TASK [jenkins : Restart Jenkins now if its groups changed] *********************
+
+RUNNING HANDLER [common : Restart ssh] *****************************************
+changed: [capstone-host]
+
+RUNNING HANDLER [jenkins : Restart jenkins] ************************************
+changed: [capstone-host]
+
+TASK [jenkins : Wait for Jenkins to answer on 8080] ****************************
+ok: [capstone-host]
+
+TASK [sonarqube : SonarQube project folder] ************************************
+changed: [capstone-host]
+
+TASK [sonarqube : Generate the database password once (stored only on the host, mode 600)] ***
+changed: [capstone-host]
+
+TASK [sonarqube : Compose file for SonarQube and PostgreSQL] *******************
+changed: [capstone-host]
+
+TASK [sonarqube : SonarQube and PostgreSQL are running] ************************
+changed: [capstone-host]
+
+TASK [sonarqube : Wait until SonarQube reports status UP (first start takes a few minutes)] ***
+FAILED - RETRYING: [capstone-host]: Wait until SonarQube reports status UP (first start takes a few minutes) (40 retries left).
+FAILED - RETRYING: [capstone-host]: Wait until SonarQube reports status UP (first start takes a few minutes) (39 retries left).
+FAILED - RETRYING: [capstone-host]: Wait until SonarQube reports status UP (first start takes a few minutes) (38 retries left).
+ok: [capstone-host]
+
+TASK [sonarqube : Configure SonarQube through its web API (password, webhook, gate, token)] ***
+included: /home/sahil/capstone/taskboard/ansible/roles/sonarqube/tasks/configure.yml for capstone-host
+
+TASK [sonarqube : Generate the SonarQube admin password once (policy - upper, lower, digit, special)] ***
+changed: [capstone-host]
+
+TASK [sonarqube : Read the admin password] *************************************
+ok: [capstone-host]
+
+TASK [sonarqube : Remember the admin password for the next tasks] **************
+ok: [capstone-host]
+
+TASK [sonarqube : Is the generated admin password already active?] *************
+ok: [capstone-host]
+
+TASK [sonarqube : Replace the current admin password with the generated one (first run only)] ***
+changed: [capstone-host]
+
+TASK [sonarqube : Read the webhook validation setting] *************************
+ok: [capstone-host]
+
+TASK [sonarqube : Allow webhooks to a private address (Jenkins on the same host)] ***
+changed: [capstone-host]
+
+TASK [sonarqube : List webhooks] ***********************************************
+ok: [capstone-host]
+
+TASK [sonarqube : Create the Jenkins webhook] **********************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /home/sahil/capstone/taskboard/ansible/roles/sonarqube/tasks/configure.yml:97:12
+
+95     body:
+96       name: jenkins
+97       url: "http://{{ ansible_default_ipv4.address }}:8080/sonarqube-webhook/"
+              ^ column 12
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+changed: [capstone-host]
+
+TASK [sonarqube : Read the quality gate] ***************************************
+ok: [capstone-host]
+
+TASK [sonarqube : Create the quality gate (new gates come with SonarQube's new-code conditions)] ***
+changed: [capstone-host]
+
+TASK [sonarqube : Read the quality gate again (after a possible create)] *******
+ok: [capstone-host]
+
+TASK [sonarqube : Add the overall-code conditions that are missing] ************
+changed: [capstone-host] => (item={'metric': 'coverage', 'op': 'LT', 'error': '75'})
+changed: [capstone-host] => (item={'metric': 'software_quality_reliability_rating', 'op': 'GT', 'error': '1'})
+changed: [capstone-host] => (item={'metric': 'software_quality_security_rating', 'op': 'GT', 'error': '1'})
+
+TASK [sonarqube : Make it the default gate] ************************************
+changed: [capstone-host]
+
+TASK [sonarqube : Does a saved Jenkins token exist?] ***************************
+ok: [capstone-host]
+
+TASK [sonarqube : Read the saved token] ****************************************
+skipping: [capstone-host]
+
+TASK [sonarqube : Is the saved token still valid?] *****************************
+skipping: [capstone-host]
+
+TASK [sonarqube : Decide whether a new token is needed] ************************
+ok: [capstone-host]
+
+TASK [sonarqube : Revoke an old token with the same name (ignore if there is none)] ***
+ok: [capstone-host]
+
+TASK [sonarqube : Generate a global analysis token for Jenkins] ****************
+changed: [capstone-host]
+
+TASK [sonarqube : Save the new token on the host (mode 600)] *******************
+changed: [capstone-host]
+
+TASK [k3s : Download the k3s install script] ***********************************
+changed: [capstone-host]
+
+TASK [k3s : Install k3s] *******************************************************
+changed: [capstone-host]
+
+TASK [k3s : Wait until the node is Ready] **************************************
+ok: [capstone-host]
+
+TASK [k3s : kubeconfig folders for Jenkins and the working user] ***************
+changed: [capstone-host] => (item={'user': 'jenkins', 'home': '/var/lib/jenkins'})
+changed: [capstone-host] => (item={'user': 'devops', 'home': '/home/devops'})
+
+TASK [k3s : kubeconfig for Jenkins and the working user (readable only by them)] ***
+changed: [capstone-host] => (item={'user': 'jenkins', 'home': '/var/lib/jenkins'})
+changed: [capstone-host] => (item={'user': 'devops', 'home': '/home/devops'})
+
+TASK [k3s : Working user's kubectl uses ~/.kube/config (top of .bashrc, before the non-interactive exit)] ***
+changed: [capstone-host]
+
+TASK [k3s : Jenkins service folder for a systemd drop-in] **********************
+changed: [capstone-host]
+
+TASK [k3s : Jenkins jobs use Jenkins' own kubeconfig] **************************
+changed: [capstone-host]
+
+TASK [jenkins_casc : Folder for Jenkins secrets (readable only by jenkins)] ****
+changed: [capstone-host]
+
+TASK [jenkins_casc : Generate the Jenkins admin password and the app secret once] ***
+changed: [capstone-host] => (item=admin-password)
+changed: [capstone-host] => (item=taskboard-app-secret)
+
+TASK [jenkins_casc : Hand the SonarQube token to Jenkins] **********************
+changed: [capstone-host]
+
+TASK [jenkins_casc : Store the GitHub token (only when GITHUB_PAT is given for this run)] ***
+changed: [capstone-host]
+
+TASK [jenkins_casc : A GitHub token must exist (export GITHUB_PAT before the first run)] ***
+ok: [capstone-host]
+
+TASK [jenkins_casc : Download the Jenkins plugin installation manager (pinned version)] ***
+changed: [capstone-host]
+
+TASK [jenkins_casc : Plugin list] **********************************************
+changed: [capstone-host]
+
+TASK [jenkins_casc : Install the plugins (only when the list changed, or on a fresh server)] ***
+[WARNING]: Module remote_tmp /var/lib/jenkins/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+changed: [capstone-host]
+
+TASK [jenkins_casc : JCasC configuration] **************************************
+changed: [capstone-host]
+
+TASK [jenkins_casc : Jenkins service settings - load JCasC and skip the setup wizard] ***
+changed: [capstone-host]
+
+TASK [jenkins_casc : Apply now (restart Jenkins if anything above changed)] ****
+
+RUNNING HANDLER [jenkins : Restart jenkins] ************************************
+changed: [capstone-host]
+
+TASK [jenkins_casc : Wait until Jenkins answers again] *************************
+ok: [capstone-host]
+
+TASK [jenkins_casc : Read the GitHub token for the API calls] ******************
+ok: [capstone-host]
+
+TASK [jenkins_casc : List the repository webhooks] *****************************
+ok: [capstone-host]
+
+TASK [jenkins_casc : Point the Jenkins webhook at this host] *******************
+changed: [capstone-host]
+
+TASK [monitoring : Copy the monitoring files to the host] **********************
+changed: [capstone-host]
+
+TASK [monitoring : Monitoring namespace] ***************************************
+changed: [capstone-host]
+
+TASK [monitoring : Generate the Grafana admin password once] *******************
+changed: [capstone-host]
+
+TASK [monitoring : Secret and ConfigMaps built from files] *********************
+changed: [capstone-host] => (item=secret generic grafana-admin)
+changed: [capstone-host] => (item=configmap prometheus-config --from-file=/opt/monitoring/prometheus/prometheus.yml)
+changed: [capstone-host] => (item=configmap grafana-datasources --from-file=/opt/monitoring/grafana/provisioning/datasources.yaml)
+changed: [capstone-host] => (item=configmap grafana-dashboard-provider --from-file=/opt/monitoring/grafana/provisioning/dashboards.yaml)
+changed: [capstone-host] => (item=configmap grafana-dashboards --from-file=/opt/monitoring/grafana/dashboards/)
+
+TASK [monitoring : Monitoring workloads (node-exporter, kube-state-metrics, Prometheus, Grafana)] ***
+changed: [capstone-host]
+
+TASK [monitoring : Restart Prometheus if its config changed] *******************
+skipping: [capstone-host]
+
+TASK [monitoring : Wait for Prometheus and Grafana to be ready] ****************
+ok: [capstone-host] => (item=prometheus)
+ok: [capstone-host] => (item=grafana)
+
+TASK [housekeeping : Install the health-check script] **************************
+changed: [capstone-host]
+
+TASK [housekeeping : Run the health check every 5 minutes] *********************
+changed: [capstone-host]
+
+TASK [housekeeping : Rotate the health-check log weekly, keep 4 weeks] *********
+changed: [capstone-host]
+
+PLAY RECAP *********************************************************************
+capstone-host              : ok=82   changed=59   unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+
+[19:23:17] 3/4 Ansible again (must report changed=0)
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: Importing 'to_native' from 'ansible.module_utils._text' is deprecated. This feature will be removed from ansible-core version 2.24. Use ansible.module_utils.common.text.converters instead.
+PLAY RECAP *********************************************************************
+capstone-host              : ok=68   changed=0    unreachable=0    failed=0    skipped=14   rescued=0    ignored=0   
+
+[19:28:23] 4/4 Jenkins indexes the repository and builds main (watch http://16.178.201.94:8080/job/taskboard/)
+[19:28:23] Rebuild finished in 18 minutes. App: http://16.178.201.94/api/info
