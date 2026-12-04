@@ -34,5 +34,12 @@ ansible-playbook site.yml
 log "3/4 Ansible again (must report changed=0)"
 ansible-playbook site.yml | tail -3
 
-log "4/4 Jenkins indexes the repository and builds main (watch http://${ip}:8080/job/taskboard/)"
+log "4/4 Jenkins indexes the repository and builds main; waiting for the app to answer"
+for i in $(seq 1 60); do   # up to 20 minutes: first build downloads Maven deps and the Trivy DB
+  curl -sf -m 5 "http://${ip}/api/info" >/dev/null && break
+  sleep 20
+done
 log "Rebuild finished in $(( ($(date +%s) - start) / 60 )) minutes. App: http://${ip}/api/info"
+
+log "Status check of every service"
+"$repo_root/scripts/verify.sh" "$ip"

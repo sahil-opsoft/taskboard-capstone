@@ -86,6 +86,10 @@ pipeline {
         }
 
         stage('Trivy scan') {
+            // Trivy keeps its vulnerability DB in one cache folder and locks it while in use.
+            // Parallel branch builds would time out waiting ("cache may be in use by another
+            // process"), so builds take turns on this stage.
+            options { lock('trivy-cache') }
             steps {
                 // Full HIGH+CRITICAL report kept as a build artifact (does not fail the build).
                 sh 'trivy image --quiet --scanners vuln --timeout 15m --severity HIGH,CRITICAL --ignore-unfixed --output trivy-image-report.txt ${IMAGE}'
