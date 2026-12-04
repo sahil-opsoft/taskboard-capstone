@@ -1,5 +1,7 @@
 # Taskboard: capstone starter application
 
+> **Capstone deliverables:** runbook and architecture diagram in [docs/README.md](docs/README.md), incident and drill notes in [docs/incidents.md](docs/incidents.md), destroy and rebuild evidence in [docs/evidence/](docs/evidence/), demo script in [docs/demo.md](docs/demo.md).
+
 A small in-memory Task Board REST API (Java 17, Spring Boot 3.5, Maven). It is the
 application you will take from source code to a monitored deployment in the DevOps capstone.
 
