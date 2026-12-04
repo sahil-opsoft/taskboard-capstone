@@ -1,0 +1,26 @@
+Capstone status check for 16.178.201.94  (2026-12-04 12:17:27)
+AWS
+  OK    EC2 instance running                   running
+  OK    ECR repository has images              15 images
+From the laptop (security group + ingress)
+  OK    App /api/info (port 80)                "version":"dc19eaf"
+  OK    Jenkins login page (8080)              HTTP 200
+  OK    SonarQube status (9000)                "status":"UP"
+  OK    Prometheus ready (9090)                Prometheus Server is Ready.
+  OK    Grafana health (3000)                  "database": "ok"
+On the host
+  OK    SSH as devops (key only)               ok
+  OK    SSH offers keys only (no password)     Permission denied (publickey)
+  OK    systemd: docker jenkins k3s            all active
+  OK    vm.max_map_count for SonarQube         524288
+  OK    Kubernetes node Ready                  ip-10-20-1-189 Ready
+  OK    App pods ready (2/2)                   2/2 ready
+  OK    Monitoring pods running                4 running
+  OK    Prometheus targets all up              6/6 up
+  OK    No alerts firing                       0 firing
+  OK    Jenkins JCasC: job + 3 credentials     job taskboard, 3 credentials
+  OK    Jenkins main: last build               #3 SUCCESS
+  OK    SonarQube gate default + webhook       capstone-gate default, 1 webhook
+  OK    Health-check cron (last line)          2026-12-04T06:45:01+00:00 OK:disk=60% OK:mem_avail=3041MB OK...
+
+RESULT: all checks OK
